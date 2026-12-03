@@ -1,0 +1,2 @@
+Coloquen aquí el asset del catálogo (Create → Visor → Catalogo ...) y sus prefabs.
+Este archivo solo existe para que Git guarde la carpeta.
