@@ -127,3 +127,6 @@ Assets/StreamingAssets/*.glb.meta
 !Assets/StreamingAssets/casa_prueba_2pisos.glb.meta
 !Assets/StreamingAssets/edificio_prueba_4pisos.glb
 !Assets/StreamingAssets/edificio_prueba_4pisos.glb.meta
+
+# Configuración local del editor
+.vscode/

@@ -1,4 +1,4 @@
-// GRUPO 3 – Integrante 4 (Christian): Minimapa
+// GRUPO 3 – Integrante 5 (coordinador general): Minimapa
 // ------------------------------------------------------------------------------------------------
 // Pasos sugeridos:
 //   1. Cámara ortográfica mirando hacia abajo → RenderTexture 256x256. Sin AudioListener,
@@ -35,12 +35,12 @@ public class MinimapaCamara : MonoBehaviour
 
     private void AlCargarModelo(Transform contenedor)
     {
-        // TODO (Christian): crear/ajustar la cámara y la RenderTexture al tamaño del modelo.
+        // TODO (Integrante 5): crear/ajustar la cámara y la RenderTexture al tamaño del modelo.
     }
 
     private void AlCambiarPiso(int piso)
     {
-        // TODO (Christian): mover la cámara a la altura del piso nuevo.
+        // TODO (Integrante 5): mover la cámara a la altura del piso nuevo.
     }
 
     void OnDestroy()

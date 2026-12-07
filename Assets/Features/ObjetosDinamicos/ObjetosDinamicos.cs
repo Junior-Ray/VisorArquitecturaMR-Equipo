@@ -1,7 +1,7 @@
-// GRUPO 2 – Integrante 4 (Coordinador): punto de entrada del módulo
+// GRUPO 2 – Integrante 5 (Coordinador): punto de entrada del módulo
 // ------------------------------------------------------------------------------------------------
 // Se crea solo al dar Play. La UI y la voz llaman SOLO a EjecutarTexto(texto).
-// TODO (Integrante 4): panel World Space a la DERECHA del usuario (la izquierda es del minimapa),
+// TODO (Integrante 5): panel World Space a la DERECHA del usuario (la izquierda es del minimapa),
 //                      botones rápidos, campo de texto (solo Editor), tecla O para mostrar/ocultar.
 // ------------------------------------------------------------------------------------------------
 using UnityEngine;

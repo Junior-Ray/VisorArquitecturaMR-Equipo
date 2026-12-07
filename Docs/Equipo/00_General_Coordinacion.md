@@ -1,91 +1,80 @@
 # Coordinación general – Visor Arquitectura MR
 
-Responsable: **Christian** (coordinador general + integrante 4 del Grupo 3)
-Repositorio de trabajo: `VisorArquitecturaMR` (Unity **6000.3.26f1**, URP, Meta Quest). `PortalArquitecturaXR` no se toca.
+**Repositorio del equipo:** https://github.com/Junior-Ray/VisorArquitecturaMR-Equipo
+**Coordinador general:** Integrante 5 del Grupo 3
 
 | Grupo | Integrantes | Funcionalidad | Coordinador | Rama | Carpeta |
 |---|---|---|---|---|---|
 | 1 | 5 | Personas estáticas en Modo Maqueta | Integrante 5 | `feature/personas-maqueta` | `Assets/Features/PersonasMaqueta/` |
-| 2 | 4 | Objetos por texto (obligatorio) y voz (plus) | Integrante 4 | `feature/objetos-dinamicos` | `Assets/Features/ObjetosDinamicos/` |
-| 3 | 4 | Minimapa + barra de pisos en Modo Peatón | Christian | `feature/minimapa-pisos` | `Assets/Features/MinimapaPisos/` |
+| 2 | 5 | Objetos por texto (obligatorio) y voz (plus) | Integrante 5 | `feature/objetos-dinamicos` | `Assets/Features/ObjetosDinamicos/` |
+| 3 | 5 | Minimapa + barra de pisos en Modo Peatón | Integrante 5 | `feature/minimapa-pisos` | `Assets/Features/MinimapaPisos/` |
 
----
+Cada grupo tiene su `.md` con la **Parte A** (indicaciones generales, iguales para todos) y la **Parte B** (lo específico del grupo).
 
-## 1. Repositorio del equipo (copia propia)
+## 1. Estado del repositorio
 
-El original (`DahGhoul/VisorArquitecturaMR`) no da permisos, así que el equipo trabaja en **una copia propia** que ya incluye toda la base:
+- [x] Copia propia con el historial completo. `main` = original sin cambios.
+- [x] `develop` (rama por defecto) = original + base del equipo, commit a tu nombre.
+- [x] 3 ramas de grupo creadas desde `develop`.
+- [x] Archivos LFS subidos.
+- [x] Base probada en Unity 6000.3.26f1: la casa de 2 pisos carga y el Modo Maqueta funciona.
 
-- Historial completo del original. `main` = el original sin cambios.
-- `develop` = original + kit común + contratos de los 3 grupos + documentos + 2 .glb de prueba.
-- Ramas `feature/personas-maqueta`, `feature/objetos-dinamicos`, `feature/minimapa-pisos` creadas desde `develop`.
-- El original queda como remoto `upstream` (solo lectura, por si publican arreglos).
+## 2. Pendientes del coordinador general antes de repartir
 
-Lo que Christian hace antes de repartir:
+- [ ] **Settings → Collaborators:** invitar a los 13 con permiso **Write**.
+- [ ] **Settings → Branches:** regla para `main` y `develop` que exija Pull Request.
+- [ ] Enviar a cada grupo el enlace del repo y su `.md`.
+- [ ] Nombrar a los coordinadores del Grupo 1 y del Grupo 2 (en ambos, el Integrante 5).
+- [ ] Conseguir 1–2 .glb reales de Arquitectura y compartirlos por Drive.
+- [ ] Confirmar la fecha de presentación y poner fechas reales a los días.
+- [ ] Limpieza pequeña en `develop` (un solo commit):
+  - Agregar `.vscode/` al `.gitignore`.
+  - Confirmar el borrado de `Assets/_Recovery/VisorArquitecturaManager_Monolito_OK.cs.bak.meta` (Unity lo borra al abrir porque el `.bak` no existe).
 
-- [ ] Abrir la copia con Unity 6000.3.26f1 y **verificar que compila** (Play → tecla 1 carga la casa de 2 pisos, tecla 2 el edificio de 4).
-- [ ] Subirla a GitHub (ver `README_EQUIPO.md`) e invitar a los 13 con permiso **Write**.
-- [ ] Enviar a cada grupo el enlace del repo del equipo y su `.md` (están en `Docs/Equipo/`).
-- [ ] Conseguir 1 o 2 .glb reales de Arquitectura para la demo final (compartirlos por Drive, no por Git).
+## 3. Qué se pasan los grupos entre sí
 
-## 2. Kit común (ya incluido en `develop`)
-
-| Archivo | Qué ofrece |
-|---|---|
-| `Assets/Scripts/VisorArquitectura/VisorArquitecturaManager.API.cs` | `Instancia`, `ModeloCargado`, `ModoActual`, `ContenedorModelo`, `LimitesModelo`, `NivelesEdificio`, `OrigenJugador`, `CamaraPrincipal`, `EscalaMaqueta`, `RayoPuntero`, `MostrarMensaje()` |
-| `Assets/Features/_Comun/VisorEventos.cs` | `OnModeloListo(Transform contenedor)`, `OnModoCambiado(ModoVisor modo)` |
-| `Assets/Features/_Comun/CargadorModeloPrueba.cs` | Teclas 1–9 cargan los .glb de `Assets/StreamingAssets` (solo Editor) |
-
-**Solo Christian modifica estos 3 archivos.** Si un grupo necesita un dato más del visor, lo pide y se agrega en la API.
-
-## 3. Reglas para todos
-
-1. Nadie modifica los 6 archivos originales del visor (`VisorArquitecturaManager*.cs`).
-2. Nadie guarda cambios en la escena. Cada módulo se crea solo con `[RuntimeInitializeOnLoadMethod]`.
-3. Cada integrante sube solo archivos de **su** subcarpeta, dentro de la rama de su grupo.
-4. No se suben .glb ni modelos pesados sin preguntar (los .fbx y .png van por Git LFS: `git lfs install`).
-5. `git pull` al empezar cada día. Commits pequeños con mensaje claro: `G1: buscador de puntos con CheckCapsule`.
-6. Antes del PR a `develop`, el coordinador comprueba: compila sin errores, funciona con los 2 .glb, no tocó archivos ajenos.
-
-## 4. Lo que se cruza entre grupos
-
-| Tema | Grupos | Acuerdo |
+| De → A | Qué | Cuándo |
 |---|---|---|
-| Hijos de `ContenedorModelo` | G1, G2 | G1 usa un hijo `PersonasMaqueta`, G2 un hijo `ObjetosAgregados`. Nadie borra lo del otro |
-| Objetos de G2 dentro de la maqueta | G1, G2 | Los objetos colocados también aparecerán en la maqueta junto a las personas: es deseado |
-| Espacio en la vista VR | G2, G3 | G3 usa la esquina **inferior izquierda**. El panel de G2 va a la **derecha** o en la mano derecha |
-| Teclas del Editor | Todos | Ya usadas: W A S D E Q C Espacio M V N TAB, 1–9. Libres para pruebas: **P** (G1), **O** y **K** (G2), **F1–F4** (G3). Ninguna tecla nueva sin avisar |
-| Bloqueo de atajos al escribir | G2 → Christian | Si G2 necesita escribir con teclado en el Editor, Christian agrega una opción a la API (requiere cambiar 1 línea de `Locomotion.cs`, lo hace solo él) |
-| Rendimiento | Todos | Nada pesado cada frame: cálculos cada 0.1 s, sin `Find` en `Update`, sin sombras, low-poly |
+| Coordinador general → Todos | Enlace del repo + `.md` de cada grupo | Día 0 |
+| Coordinador general → Todos | .glb reales por Drive | Día 2 |
+| Cualquier grupo → Coordinador general | Pedido de un dato nuevo en la API o del bloqueo de teclado | Cuando surja (idealmente Día 1) |
+| G1 ↔ G2 | Ambos usan hijos de `ContenedorModelo`: `PersonasMaqueta` (G1) y `ObjetosAgregados` (G2). Nadie borra lo del otro | Acuerdo fijo |
+| G2 ↔ G3 | Espacio en VR: HUD de G3 **abajo a la izquierda**, panel de G2 a la **derecha** | Acuerdo fijo |
+| G1 → Coordinador general | Pull Request + video | Fin del Día 2 |
+| G2 → Coordinador general | Pull Request + video | Fin del Día 2 |
+| G3 → Coordinador general | Pull Request + video | Fin del Día 2 |
+| Coordinador general → Todos | `develop` unido; cada coordinador hace `git merge origin/develop` en su rama | Después de cada unión |
+| Los 3 → Coordinador general | Diapositivas con el formato común | Antes del ensayo |
 
-## 5. Qué recibe Christian de cada grupo
+Teclas reservadas para pruebas: **P** (G1) · **O**, **K** (G2) · **F1–F4** (G3). El visor ya usa W A S D E Q C Espacio M V N TAB y 1–9.
 
-| De | Qué | Cuándo |
+## 4. Cronograma
+
+1. **Día 0 – Arranque:** todos instalan, clonan, se cambian a su rama y prueban la tecla 1. Cada grupo revisa sus archivos.
+2. **Día 1 – Desbloquear:** catálogos creados (G1, G2), `FloorTracker` simple y huecos del HUD (G3). Cada uno empieza los `TODO` de su archivo.
+3. **Día 2 – Integrar:** cada grupo une sus piezas en su rama, prueba con los 2 .glb y abre su Pull Request. El coordinador general une en `develop`.
+4. **Día 3 – Gafas y ensayo:** APK desde `develop` con las 3 funciones, prueba en Quest con un modelo real, videos de respaldo, ensayo de 5–7 min por grupo.
+
+## 5. Revisión de cada Pull Request (coordinador general)
+
+- [ ] Solo trae archivos de la carpeta del grupo (pestaña **Files changed** en GitHub).
+- [ ] No toca `ProjectSettings/`, la escena, los archivos originales del visor, la API ni `_Comun`.
+- [ ] Tras unirlo, `develop` compila y las teclas 1 y 2 siguen funcionando.
+- [ ] Viene con su video de 30 s.
+
+## 6. Formato común de presentación (5–7 min por grupo)
+
+| Bloque | Tiempo | Qué |
 |---|---|---|
-| Coordinador G1 | PR `feature/personas-maqueta` → `develop` + video de 30 s | Fin del Día 2 |
-| Coordinador G2 | PR `feature/objetos-dinamicos` → `develop` + video de 30 s | Fin del Día 2 |
-| Integrantes G3 | Sus scripts en la rama del grupo | Fin del Día 2 |
-| Los 3 | Diapositivas con el formato común (5 bloques) | Antes del ensayo |
+| Enfoque técnico | 1 min | Cómo funciona con cualquier .glb y dónde se conecta (API, eventos, carpeta) |
+| Demo | 2–3 min | En vivo o video: casa de 2 pisos y edificio de 4 pisos, sin cambiar código |
+| Ligereza | 1 min | Triángulos, resolución, frecuencia de cálculo, FPS |
+| Reparto | 30 s | Qué hizo cada integrante |
+| Dificultades y siguiente paso | 1 min | Bloqueos reales y lo que sigue |
 
-## 6. Cronograma
+## 7. Recomendaciones
 
-1. **Día 0 – Preparación:** repo del equipo en GitHub, todos instalan, clonan su rama y prueban la tecla 1.
-2. **Día 1 – Portar:** cada uno completa los `TODO` de su archivo con lo que funcionó en su prototipo.
-3. **Día 2 – Integrar:** cada grupo une sus piezas en su rama y abre el PR. Christian revisa y une en `develop`.
-4. **Día 3 – Gafas y ensayo:** APK desde `develop`, prueba en Quest, videos de respaldo, ensayo de 5–7 min por grupo.
-
-## 7. Pendientes generales
-
-- [ ] Confirmar la **fecha de presentación** y poner días reales al cronograma.
-- [ ] Subir el repo del equipo a GitHub e invitar a los 13.
-- [ ] Verificar que el kit común compila (aún no se probó en Unity).
-- [ ] Conseguir 1–2 .glb reales de Arquitectura para la demo final.
-- [ ] Confirmar quién tiene la Quest y quién compila el APK de cada grupo.
-- [ ] Definir con los de octavo si las personas también deben aparecer en Modo Dron (por ahora: solo Maqueta).
-
-## 8. Sugerencias
-
-- **Contrato primero, código después.** Las clases y funciones ya existen vacías en cada carpeta, con `TODO`. Así nadie espera a nadie: cada uno prueba con datos falsos hasta que llegue la pieza real.
-- **Reunión diaria de 15 min por grupo**, con 3 preguntas: qué terminé, qué hago hoy, qué me bloquea. Los coordinadores te pasan solo los bloqueos.
-- **Graba los videos de respaldo apenas funcione algo**, no el día de la presentación.
-- **No absorbas el trabajo de otros.** Si alguien se atrasa, el coordinador reparte su parte dentro del grupo antes de escalarlo.
-- **"Terminado" significa:** compila, funciona con los 2 .glb sin cambiar código y está en la rama del grupo.
+- **Desbloquear primero:** los catálogos (G1, G2), `FloorTracker` y los huecos del HUD (G3) son lo que los demás esperan. Que salgan el Día 1, aunque sean simples.
+- **Reunión de 15 min por grupo cada día:** qué terminé, qué hago hoy, qué me bloquea. Los coordinadores te pasan solo los bloqueos.
+- **Graben los videos de respaldo apenas algo funcione.**
+- **No absorbas el trabajo de otros:** si alguien se atrasa, el coordinador reparte dentro del grupo antes de escalarlo.

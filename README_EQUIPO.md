@@ -1,6 +1,6 @@
 # Repositorio del equipo – Visor Arquitectura MR
 
-Copia propia de [DahGhoul/VisorArquitecturaMR](https://github.com/DahGhoul/VisorArquitecturaMR) para el avance de las 3 funcionalidades.
+Copia propia del [repositorio original](https://github.com/DahGhoul/VisorArquitecturaMR) para el avance de las 3 funcionalidades.
 
 | Rama | Para qué |
 |---|---|
@@ -21,7 +21,7 @@ Qué trae la base (`develop`):
 
 ---
 
-## A. Subirlo a GitHub (solo Christian, una vez)
+## A. Subirlo a GitHub (solo el coordinador general, una vez)
 
 En **Git Bash** o **PowerShell**, dentro de `D:\Proyectos\Unity\VisorArquitecturaMR`:
 
@@ -36,7 +36,7 @@ En **Git Bash** o **PowerShell**, dentro de `D:\Proyectos\Unity\VisorArquitectur
 2. En GitHub: **New repository**, nombre por ejemplo `VisorArquitecturaMR-Equipo`, **vacío** (sin README, sin .gitignore, sin licencia).
 3. Conectar y subir todo:
    ```
-   git remote add origin https://github.com/<TU_USUARIO>/VisorArquitecturaMR-Equipo.git
+   git remote add origin https://github.com/Junior-Ray/VisorArquitecturaMR-Equipo.git
    git lfs push --all origin
    git push -u origin main develop feature/personas-maqueta feature/objetos-dinamicos feature/minimapa-pisos
    ```
@@ -57,12 +57,12 @@ git config --global --add safe.directory D:/Proyectos/Unity/VisorArquitecturaMR
 1. Instalar Unity **6000.3.26f1**, Git y Git LFS (`git lfs install`).
 2. Clonar el repo del equipo y cambiarse a la rama de su grupo:
    ```
-   git clone https://github.com/<TU_USUARIO>/VisorArquitecturaMR-Equipo.git
+   git clone https://github.com/Junior-Ray/VisorArquitecturaMR-Equipo.git
    cd VisorArquitecturaMR-Equipo
    git switch feature/minimapa-pisos
    ```
 3. Unity Hub → **Add → Add project from disk** → la carpeta clonada (la primera vez tarda varios minutos).
-4. Abrir la escena `Assets/_Recovery/0 (1).unity`, dar **Play** y presionar **1**.
+4. Abrir la escena `Assets/_Recovery/0 (1).unity`, dar **Play**, **hacer clic dentro de la pestaña Game** (si no, el teclado no llega) y presionar **1**.
    Controles: WASD caminar · clic derecho + mouse mirar · **M** maqueta · **V** dron · **N** siguiente piso · **TAB** menú.
 5. Leer su archivo en `Docs/Equipo/` y completar **solo** los `TODO` de su archivo.
 

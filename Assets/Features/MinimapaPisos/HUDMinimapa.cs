@@ -1,4 +1,4 @@
-// GRUPO 3 – Integrante 3: HUD VR, flecha del usuario y visibilidad
+// GRUPO 3 – Integrante 3: HUD VR y visibilidad
 // ------------------------------------------------------------------------------------------------
 // CONTRATO: entregar ZonaMapa y ZonaBarra (el Día 1, aunque sean cajas vacías).
 //
@@ -7,9 +7,8 @@
 //      abajo a la izquierda (ej. posición local (-0.16, -0.12, 0.45), escala 0.0005; ajustar probando).
 //      Ejemplo de referencia en el visor: InicializarVinetaConfort() en VisorArquitecturaManager.Locomotion.cs.
 //   2. Fondo + marco + ZonaMapa (cuadrada) + ZonaBarra (vertical, al lado).
-//   3. Flecha del usuario (Image) dentro de ZonaMapa, movida con FloorTracker.PosicionNormalizada
-//      y girada con FloorTracker.Yaw. Sin capas nuevas.
-//   4. Visible solo en Modo Peatón (VisorEventos.OnModoCambiado).
+//   3. Visible solo en Modo Peatón (VisorEventos.OnModoCambiado).
+//   (La flecha del usuario la hace el Integrante 4 en MarcadorJugador.cs.)
 // Screen Space NO se ve en las gafas.
 // ------------------------------------------------------------------------------------------------
 using UnityEngine;
@@ -18,7 +17,7 @@ public class HUDMinimapa : MonoBehaviour
 {
     public static HUDMinimapa Instancia { get; private set; }
 
-    /// <summary>Aquí van el RawImage del minimapa (Int. 4) y la flecha (Int. 3).</summary>
+    /// <summary>Aquí van el RawImage del minimapa (Int. 5) y la flecha (Int. 4).</summary>
     public RectTransform ZonaMapa { get; private set; }
 
     /// <summary>Aquí van los segmentos de pisos (Int. 2).</summary>
