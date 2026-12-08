@@ -6,6 +6,7 @@
 //   1. En Awake se arma el Canvas World Space (fondo, marco, ZonaMapa y ZonaBarra), oculto.
 //   2. Cuando VisorArquitecturaManager.Instancia.CamaraPrincipal existe, el Canvas se hace hijo de la
 //      cámara, abajo a la izquierda (posición local (-0.16, -0.12, 0.45), escala 0.0005).
+//      Sin gafas (Game view del Editor) se pega a la esquina según el FOV y la proporción de la ventana.
 //      Referencia en el visor: InicializarVinetaConfort() en VisorArquitecturaManager.Locomotion.cs.
 //   3. Visible solo en Modo Peatón (VisorEventos.OnModoCambiado) usando canvas.enabled.
 //   4. Material con ZTest Always (AplicarMaterial) para que las paredes cercanas no tapen el HUD.
@@ -32,6 +33,13 @@ public class HUDMinimapa : MonoBehaviour
     public Vector3 posicionLocal = new Vector3(-0.16f, -0.12f, 0.45f);
     public float escala = 0.0005f;
 
+    [Tooltip("Sin gafas (Game view del Editor) el HUD se pega a la esquina inferior izquierda según el FOV y " +
+             "la proporción de la ventana. Con gafas se usa siempre posicionLocal.")]
+    public bool anclarEsquinaSinGafas = true;
+
+    [Tooltip("Separación del borde de la pantalla, como fracción de la media altura visible.")]
+    public float margenEsquina = 0.04f;
+
     [Header("Tamaño en unidades del Canvas")]
     public Vector2 tamanoCanvas = new Vector2(360f, 280f);
     public float ladoMapa = 256f;
@@ -46,6 +54,7 @@ public class HUDMinimapa : MonoBehaviour
     private RectTransform rtCanvas;
     private bool pegadoACamara;
     private float esperaReintento;
+    private Camera camaraPadre;
     private Material materialUI;
     private Material materialTexto;
     private int capaUI;
@@ -68,12 +77,40 @@ public class HUDMinimapa : MonoBehaviour
 
     void Update()
     {
-        // Solo trabaja hasta que la cámara del visor esté lista (reintenta cada 0.25 s); después no hace nada.
-        if (pegadoACamara) return;
+        // Hasta que la cámara del visor esté lista reintenta cada 0.25 s; después solo revisa
+        // (cada 0.25 s) si cambió el tamaño de la ventana, para mantener el HUD en la esquina.
         esperaReintento -= Time.deltaTime;
         if (esperaReintento > 0f) return;
         esperaReintento = 0.25f;
-        IntentarPegarACamara();
+
+        if (!pegadoACamara) IntentarPegarACamara();
+        else ColocarHUD();
+    }
+
+    /// <summary>
+    /// Con gafas: posicionLocal fijo (ajustado para el campo de visión de la Quest).
+    /// Sin gafas: esquina inferior izquierda de la vista, calculada con el FOV y la proporción de la cámara.
+    /// </summary>
+    private void ColocarHUD()
+    {
+        if (rtCanvas == null || camaraPadre == null) return;
+
+        Vector3 pos = posicionLocal;
+        if (anclarEsquinaSinGafas && !UnityEngine.XR.XRSettings.isDeviceActive)
+        {
+            float d = posicionLocal.z;
+            float medioAlto = d * Mathf.Tan(camaraPadre.fieldOfView * 0.5f * Mathf.Deg2Rad);
+            float medioAncho = medioAlto * camaraPadre.aspect;
+            float margen = medioAlto * margenEsquina;
+            Vector2 tamanoMundo = tamanoCanvas * escala;
+            pos = new Vector3(-medioAncho + margen + tamanoMundo.x * 0.5f,
+                              -medioAlto + margen + tamanoMundo.y * 0.5f,
+                              d);
+        }
+
+        Transform t = rtCanvas.transform;
+        if (t.localPosition != pos) t.localPosition = pos;
+        t.localScale = Vector3.one * escala;
     }
 
     void OnDestroy()
@@ -190,23 +227,19 @@ public class HUDMinimapa : MonoBehaviour
         VisorArquitecturaManager visor = VisorArquitecturaManager.Instancia;
         if (visor == null || visor.CamaraPrincipal == null || rtCanvas == null) return;
 
+        camaraPadre = visor.CamaraPrincipal;
         Transform t = rtCanvas.transform;
-        t.SetParent(visor.CamaraPrincipal.transform, false);
-        t.localPosition = posicionLocal;
+        t.SetParent(camaraPadre.transform, false);
         t.localRotation = Quaternion.identity;
-        t.localScale = Vector3.one * escala;
 
         pegadoACamara = true;
+        ColocarHUD();
         ActualizarVisibilidad(visor.ModoActual);
     }
 
     void OnValidate()
     {
         // Permite ajustar posición y escala desde el Inspector durante el Play.
-        if (pegadoACamara && rtCanvas != null)
-        {
-            rtCanvas.transform.localPosition = posicionLocal;
-            rtCanvas.transform.localScale = Vector3.one * escala;
-        }
+        if (pegadoACamara) ColocarHUD();
     }
 }

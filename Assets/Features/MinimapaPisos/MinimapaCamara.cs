@@ -2,7 +2,8 @@
 // ------------------------------------------------------------------------------------------------
 // Funcionamiento:
 //   1. Cámara ortográfica mirando hacia abajo (norte fijo: arriba del mapa = +Z) → RenderTexture
-//      256x256. Sin AudioListener, sin sombras, sin postproceso, sin MSAA, sin capa UI.
+//      256x256. Sin AudioListener, sin sombras, sin postproceso, sin MSAA, sin capa UI y sin XR
+//      (allowXRRendering = false, el equivalente URP de stereoTargetEye = None).
 //   2. Encuadre = FloorTracker.AreaMapa (el mismo cuadrado que usa la flecha).
 //   3. Altura sobre la losa = 2.4 m, o menos si el piso de arriba está más cerca
 //      ((alturaSiguiente - AlturaPisoActual) - 0.35). farClipPlane = esa altura + 0.5 m:
@@ -124,7 +125,8 @@ public class MinimapaCamara : MonoBehaviour
         cam = go.AddComponent<Camera>();
         cam.enabled = false;
         cam.orthographic = true;
-        cam.stereoTargetEye = StereoTargetEyeMask.None; // obligatorio en XR: no renderizar a los ojos
+        // En URP no se usa Camera.stereoTargetEye (avisa que solo vale en el renderer integrado):
+        // el equivalente es allowXRRendering = false (más abajo), que evita que dibuje a los ojos.
         cam.targetTexture = Textura;
         cam.clearFlags = CameraClearFlags.SolidColor;
         cam.backgroundColor = colorFondo;
@@ -141,6 +143,7 @@ public class MinimapaCamara : MonoBehaviour
         UniversalAdditionalCameraData datos = cam.GetUniversalAdditionalCameraData();
         if (datos != null)
         {
+            datos.allowXRRendering = false; // obligatorio en XR: solo dibuja en la RenderTexture
             datos.renderShadows = false;
             datos.renderPostProcessing = false;
             datos.requiresDepthOption = CameraOverrideOption.Off;
