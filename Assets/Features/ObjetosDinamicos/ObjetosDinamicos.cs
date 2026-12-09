@@ -46,6 +46,10 @@ public class ObjetosDinamicos : MonoBehaviour
 #if UNITY_EDITOR
         gameObject.AddComponent<ConsolaTexto>();
 #endif
+#if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
+        // Se registra solo como IFuenteVoz; fuera de Windows no hay botón Voz.
+        gameObject.AddComponent<VozEditor>();
+#endif
         // El panel se arma en su Start, cuando ya se registró la voz.
         panel = gameObject.AddComponent<PanelObjetos>();
     }
