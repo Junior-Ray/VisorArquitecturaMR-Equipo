@@ -52,6 +52,47 @@ en cualquier hosting. Hoy sirve el propio repositorio de GitHub (es público).
   su id y sus sinónimos. Solo hay que publicar el manifiesto.
 - **Créditos:** si la licencia no es CC0 (por ejemplo CC-BY), el mensaje dice
   «Se colocó: X (Autor · CC-BY 4.0)».
+- **¿Cuándo se descarga qué?** El `catalogo.json` (nombres, sinónimos, categorías; pocos KB) se
+  descarga **al iniciar**, así que el panel y la voz conocen todos los objetos desde el principio.
+  El `.glb` de un objeto se descarga **la primera vez que se coloca** (botón, texto o voz) y desde
+  ahí queda en caché.
+
+### Categorías (pestañas del panel)
+
+Cada objeto tiene `categoria` (id) y el catálogo define las pestañas (`categorias`: id, etiqueta,
+sinónimos, orden). El panel muestra **Todas** + las categorías que tienen objetos, y debajo la
+rejilla de la pestaña elegida (con páginas si no cabe). Por voz o texto: «muestra cocina»,
+«abre baño», «ver dormitorio», «muestra todo». Colocar no depende de la pestaña: «pon una cama»
+funciona desde cualquiera.
+
+| id | Pestaña | Sinónimos para «muestra …» |
+|---|---|---|
+| sala | Sala | salas, living, estar, recibidor |
+| comedor | Comedor | comedores |
+| dormitorio | Dormitorio | cuarto, habitación, recámara, alcoba |
+| cocina | Cocina | cocinas |
+| bano | Baño | baños, servicio |
+| oficina | Oficina | estudio, despacho, trabajo |
+| exterior | Exterior | jardín, patio, terraza, afuera |
+| iluminacion | Iluminación | luces |
+| decoracion | Decoración | adornos, decorado |
+| otros | Otros | (objetos sin categoría) |
+
+Se definen en `Editor/GeneradorCatalogoObjetos.cs` (`Categorias`) y viajan también en el
+manifiesto, así que se pueden agregar categorías sin recompilar.
+
+### Vocabulario
+
+- **Nombres de hasta 3 palabras:** «mesa de centro», «silla de oficina», «lámpara de pie». Se
+  buscan antes que las palabras sueltas, así que «pon una mesa de centro» no coloca una «mesa».
+- **Pronombres pegados al verbo:** «colócame», «ponme», «agrégame», «quítalo», «bórralo»,
+  «gíralo», «dale la vuelta».
+- **Más verbos:** meter, ubicar, instalar, traer, dar («dame un catre»), remover, retirar,
+  limpiar/vaciar (= borrar todo), anular, voltear, mostrar/ver/abrir/cambiar a.
+- **Formas habladas:** «me pones una mesa», «vamos a poner…», «hay que poner…», «pongamos…»,
+  «oye», «porfa», «otra silla».
+- **Sinónimos regionales:** refri, nevera, heladera; wáter, retrete; clóset, ropero, placard;
+  velador, nochero, buró; tele, tv; foco, farol; catre; silleta; mesón…
 
 ## 3. Formato de `catalogo.json`
 
@@ -80,13 +121,36 @@ en cualquier hosting. Hoy sirve el propio repositorio de GitHub (es público).
 | Campo | Para qué |
 |---|---|
 | `id` | Minúsculas, sin tildes, una palabra. Si ya existe en el APK, se usa el prefab local y solo se suman los sinónimos |
-| `sinonimos` | **Una palabra cada uno**: el intérprete busca palabra por palabra. Los plurales con `-s`, `-es` y `-ces` ya se reconocen solos |
+| `categoria` | id de la pestaña (sala, dormitorio, cocina…). Vacío = «Otros» |
+| `sinonimos` | Hasta **3 palabras** cada uno («mesa de noche»). Los plurales con `-s`, `-es` y `-ces` de una palabra ya se reconocen solos |
 | `url` | Absoluta (`https://…`) o relativa a la ubicación de `catalogo.json` |
 | `sha256` | Si cambia, se vuelve a descargar. Si no coincide con el archivo descargado, se rechaza |
 | `escala`, `rotacionY` | Corrección rápida sin volver a subir el `.glb` (lo ideal es dejar `1` y `0` y corregir con la herramienta) |
 | `licencia`, `autor`, `fuente` | Obligatorios en la práctica: no se publica nada sin licencia clara |
 
-## 4. Agregar un modelo externo (paso a paso)
+## 4. Agregar modelos externos
+
+### Muchos a la vez (recomendado): planilla CSV
+
+`Remoto~/herramientas/modelos_kenney.csv` ya trae 27 objetos del **Furniture Kit de Kenney**
+(CC0) con id, nombre, categoría, alto real y sinónimos:
+
+```bash
+cd Assets/Features/ObjetosDinamicos/Remoto~/herramientas
+npm install                       # una sola vez (requiere Node 18+)
+node lote.mjs modelos_kenney.csv --carpeta "C:/Descargas/kenney_furniture-kit/Models/GLTF format" \
+     --licencia CC0 --autor Kenney --fuente "Kenney Furniture Kit"
+```
+
+- Columnas: `archivo, id, etiqueta, categoria, altura, largo, rotar, sinonimos` (más
+  `licencia, autor, fuente` opcionales por fila). Sinónimos separados por `|`.
+- `altura` = alto real en metros; `largo` = lado horizontal mayor (para alfombras); `rotar` =
+  grados si el modelo sale de espaldas (luego `--solo <id>` para rehacer solo ese).
+- Las filas cuyo archivo no existe se saltan con aviso; al final hay un resumen.
+- Para **reemplazar** un provisional (silla, mesa, sofa…) usen su mismo id y quiten el prefab de
+  esa entrada en `CatalogoObjetos.asset` (mientras tenga prefab, el local gana).
+
+### Uno por uno
 
 **Fuentes recomendadas (CC0, low-poly):** [Kenney](https://kenney.nl/assets) (Furniture Kit),
 [Quaternius](https://quaternius.com) y [Poly Pizza](https://poly.pizza) filtrando **solo CC0**.
@@ -95,8 +159,8 @@ en cualquier hosting. Hoy sirve el propio repositorio de GitHub (es público).
 cd Assets/Features/ObjetosDinamicos/Remoto~/herramientas
 npm install                       # una sola vez (requiere Node 18+)
 
-node normalizar.mjs ~/Descargas/bedsideTable.glb --id velador --altura 0.55 \
-     --etiqueta "Velador" --sinonimos "veladores,mesita,mesitas" \
+node normalizar.mjs ~/Descargas/bedsideTable.glb --id velador --altura 0.55 --categoria dormitorio \
+     --etiqueta "Velador" --sinonimos "veladores,mesita,mesa de noche" \
      --licencia CC0 --autor "Kenney" --fuente "Kenney Furniture Kit"
 ```
 
@@ -112,8 +176,9 @@ Después: probar en el Editor (sección 6), hacer commit de `Remoto~/` y push.
 
 **Objetos hechos en Unity:** el menú **Visor → Grupo 2 → Generar catálogo remoto de ejemplo**
 arma objetos con primitivas y los exporta con `Editor/EscritorGLB.cs`: una malla con una
-sub-malla por material, que pasa el validador oficial de Khronos sin errores. Hoy genera
-velador, ropero, televisor y alfombra, que **no** vienen en el APK.
+sub-malla por material, que pasa el validador oficial de Khronos sin errores. Hoy genera 12
+objetos que **no** vienen en el APK: velador, ropero, cómoda, televisor, alfombra, escritorio,
+refrigeradora, estufa, taburete, inodoro, lavatorio y espejo.
 
 ## 5. Dónde se publica (`urlManifiesto`)
 
@@ -159,7 +224,10 @@ También por texto o voz: «pon la tele», «coloca un armario».
 | `Editor/ExportadorCatalogoRemoto.cs` | Genera el catálogo remoto de ejemplo |
 | `Editor/PruebasCatalogoRemoto.cs` | Pruebas automáticas |
 | `Remoto~/catalogo.json`, `Remoto~/modelos/` | Catálogo remoto de ejemplo (Unity no importa carpetas terminadas en `~`) |
-| `Remoto~/herramientas/normalizar.mjs` | Normalizador para modelos externos |
+| `Remoto~/herramientas/nucleo.mjs` | Lógica de normalización (escala, giro, triángulos, pivote, manifiesto) |
+| `Remoto~/herramientas/normalizar.mjs` | Normaliza un modelo |
+| `Remoto~/herramientas/lote.mjs` + `modelos_kenney.csv` | Normaliza muchos desde una planilla |
+| `GramaticaComandos.cs` | Gramática de voz (modo Comandos) armada desde el catálogo: objetos, categorías y verbos |
 
 ## 8. Qué tener en cuenta
 
@@ -184,7 +252,8 @@ También por texto o voz: «pon la tele», «coloca un armario».
 - [ ] Compresión KTX2 / meshopt: requiere agregar a Unity `com.unity.cloud.ktx` y
       `com.unity.meshopt.decompress`. Pedirlo al coordinador general, porque toca `Packages/`.
 - [ ] Límite de tamaño de la caché y botón «borrar caché».
-- [ ] Reemplazar los modelos de ejemplo (primitivas) por modelos de Kenney o Quaternius con
-      `normalizar.mjs`.
+- [ ] Descargar el Furniture Kit de Kenney, correr `lote.mjs modelos_kenney.csv` y revisar
+      orientación y tamaño de cada objeto en Unity.
+- [ ] Reemplazar los modelos de ejemplo (primitivas) por los de Kenney.
 - [ ] Solo si hace falta: servidor con búsqueda, subida de modelos o IA, que guarde los tokens
       del lado del servidor.

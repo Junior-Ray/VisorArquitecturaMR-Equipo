@@ -6,8 +6,10 @@
 //      inferior derecha según el FOV y la proporción de la ventana.
 //   2. Todo en la capa UI (la cámara del minimapa no lo dibuja) y con material ZTest Always
 //      (las paredes cercanas no lo tapan).
-//   3. Un botón por entrada del catálogo (generados desde el catálogo; si hay más de 8, aparecen
-//      flechas de página), Girar, Deshacer, Borrar todo y Voz (solo si hay una IFuenteVoz disponible).
+//   3. Pestañas por categoría (Todas + las categorías que tienen objetos, en su orden), un botón por
+//      objeto de la pestaña elegida (generados desde el catálogo; si no caben, flechas de página),
+//      Girar, Deshacer, Borrar todo y Voz (solo si hay una IFuenteVoz disponible).
+//      La pestaña también se cambia por voz o texto: «muestra cocina», «muestra todo».
 //   4. Clic con raycast propio (el visor solo atiende colliders BTN_): cada botón tiene un hijo
 //      G2_BTN_<accion>_col con BoxCollider trigger en la capa Ignore Raycast, que el raycast del
 //      visor no ve y con el que el CharacterController no choca.
@@ -44,6 +46,8 @@ public class PanelObjetos : MonoBehaviour
     public float separacion = 8f;
     public float margen = 12f;
     public float tamanoLetra = 18f;
+    public int columnasPestanas = 5;
+    public float altoPestana = 30f;
 
     [Header("Colores")]
     public Color colorFondo = new Color(0.04f, 0.05f, 0.07f, 0.8f);
@@ -52,6 +56,8 @@ public class PanelObjetos : MonoBehaviour
     public Color colorBorrar = new Color(0.58f, 0.2f, 0.2f, 1f);
     public Color colorVoz = new Color(0.18f, 0.45f, 0.3f, 1f);
     public Color colorHover = new Color(0.95f, 0.72f, 0.2f, 1f);
+    public Color colorPestana = new Color(0.17f, 0.19f, 0.23f, 1f);
+    public Color colorPestanaActiva = new Color(0.3f, 0.52f, 0.8f, 1f);
 
     private class BotonG2
     {
@@ -85,6 +91,12 @@ public class PanelObjetos : MonoBehaviour
     private TextMeshProUGUI textoRespuesta;
     private int pagina;
     private string respuestaPendiente = "";
+
+    // Pestañas: índice 0 = "Todas" (null); el resto, categorías con al menos un objeto.
+    private readonly List<CategoriaObjeto> pestanas = new List<CategoriaObjeto>();
+    private readonly List<BotonG2> botonesPestana = new List<BotonG2>();
+    private int pestanaActual;
+    private string categoriaActual = ""; // Se conserva al rearmar el panel.
 
     private bool gatilloPrevio;
     private bool stickPrevio;
@@ -315,19 +327,70 @@ public class PanelObjetos : MonoBehaviour
         botonVoz.texto.text = escuchando ? "Detener" : "Voz";
     }
 
-    private List<EntradaObjeto> EntradasValidas()
+    private static CatalogoObjetos Catalogo => ObjetosDinamicos.Instancia != null ? ObjetosDinamicos.Instancia.Catalogo : null;
+
+    /// <summary>Objetos colocables, agrupados por el orden de su categoría. idCategoria null = todos.</summary>
+    private List<EntradaObjeto> EntradasValidas(string idCategoria = null)
     {
         List<EntradaObjeto> lista = new List<EntradaObjeto>();
-        CatalogoObjetos cat = ObjetosDinamicos.Instancia != null ? ObjetosDinamicos.Instancia.Catalogo : null;
+        CatalogoObjetos cat = Catalogo;
         if (cat == null) return lista;
         foreach (EntradaObjeto e in cat.entradas)
-            if (e != null && !string.IsNullOrEmpty(e.id) && e.TieneModelo) lista.Add(e);
-        return lista;
+        {
+            if (e == null || string.IsNullOrEmpty(e.id) || !e.TieneModelo) continue;
+            if (idCategoria != null && cat.CategoriaDe(e).id != idCategoria) continue;
+            lista.Add(e);
+        }
+        // Orden estable: por categoría y, dentro de ella, como en el catálogo.
+        List<EntradaObjeto> ordenada = new List<EntradaObjeto>(lista);
+        ordenada.Sort((a, b) =>
+        {
+            int c = cat.CategoriaDe(a).orden.CompareTo(cat.CategoriaDe(b).orden);
+            return c != 0 ? c : lista.IndexOf(a).CompareTo(lista.IndexOf(b));
+        });
+        return ordenada;
+    }
+
+    /// <summary>"Todas" + las categorías que tienen objetos, por orden.</summary>
+    private void CalcularPestanas()
+    {
+        pestanas.Clear();
+        pestanas.Add(null);
+        CatalogoObjetos cat = Catalogo;
+        if (cat == null) return;
+        foreach (EntradaObjeto e in EntradasValidas())
+        {
+            CategoriaObjeto c = cat.CategoriaDe(e);
+            // EntradasValidas ya viene ordenada por categoría: las pestañas salen en orden.
+            if (pestanas.Find(x => x != null && x.id == c.id) == null) pestanas.Add(c);
+        }
+    }
+
+    /// <summary>Cambia de pestaña por id de categoría ("" = todas). Devuelve su nombre, o "" si no existe.</summary>
+    public string MostrarCategoria(string idCategoria)
+    {
+        int i = string.IsNullOrEmpty(idCategoria) ? 0 : pestanas.FindIndex(x => x != null && x.id == idCategoria);
+        if (i < 0) return "";
+        SeleccionarPestana(i);
+        return i == 0 ? "Todas" : pestanas[i].NombreVisible;
+    }
+
+    private void SeleccionarPestana(int i)
+    {
+        pestanaActual = Mathf.Clamp(i, 0, Mathf.Max(0, pestanas.Count - 1));
+        categoriaActual = pestanaActual == 0 || pestanas.Count == 0 ? "" : pestanas[pestanaActual].id;
+        for (int k = 0; k < botonesPestana.Count; k++)
+        {
+            BotonG2 b = botonesPestana[k];
+            b.colorBase = k == pestanaActual ? colorPestanaActiva : colorPestana;
+            if (b != hover) b.fondo.color = b.colorBase;
+        }
+        MostrarPagina(0);
     }
 
     private void MostrarPagina(int nueva)
     {
-        List<EntradaObjeto> entradas = EntradasValidas();
+        List<EntradaObjeto> entradas = EntradasValidas(pestanaActual == 0 ? null : categoriaActual);
         int paginas = Mathf.Max(1, Mathf.CeilToInt(entradas.Count / (float)objetosPorPagina));
         pagina = (nueva % paginas + paginas) % paginas;
 
@@ -363,6 +426,7 @@ public class PanelObjetos : MonoBehaviour
         canvas = null;
         botonesPorCollider.Clear();
         botonesObjeto.Clear();
+        botonesPestana.Clear();
         botonVoz = null;
         textoPagina = null;
         textoRespuesta = null;
@@ -376,6 +440,9 @@ public class PanelObjetos : MonoBehaviour
     private void ConstruirCanvas()
     {
         List<EntradaObjeto> entradas = EntradasValidas();
+        CalcularPestanas();
+        bool conPestanas = pestanas.Count > 2; // "Todas" + una sola categoría no aporta.
+        int filasPestanas = conPestanas ? Mathf.CeilToInt(pestanas.Count / (float)columnasPestanas) : 0;
         bool conPaginas = entradas.Count > objetosPorPagina;
         int ranuras = Mathf.Min(entradas.Count, objetosPorPagina);
         int filasObjetos = Mathf.CeilToInt(ranuras / (float)columnas);
@@ -386,6 +453,7 @@ public class PanelObjetos : MonoBehaviour
         const float altoPaginas = 32f;
         const float altoRespuesta = 48f;
         float alto = margen + altoTitulo + separacion
+                   + filasPestanas * (altoPestana + separacion)
                    + filasObjetos * (altoBoton + separacion)
                    + (conPaginas ? altoPaginas + separacion : 0f)
                    + altoBoton + separacion
@@ -413,6 +481,26 @@ public class PanelObjetos : MonoBehaviour
         float anchoUtil = anchoPanel - margen * 2f;
         CrearTexto("Titulo", rtCanvas, margen, y, anchoUtil, altoTitulo, "Objetos", 22f, FontStyles.Bold, TextAlignmentOptions.Left);
         y += altoTitulo + separacion;
+
+        // Pestañas por categoría.
+        if (conPestanas)
+        {
+            float anchoPest = (anchoUtil - separacion * (columnasPestanas - 1)) / columnasPestanas;
+            for (int i = 0; i < pestanas.Count; i++)
+            {
+                int indice = i;
+                int col = i % columnasPestanas;
+                int fila = i / columnasPestanas;
+                string nombre = pestanas[i] == null ? "Todas" : pestanas[i].NombreVisible;
+                string id = pestanas[i] == null ? "Todas" : pestanas[i].id;
+                BotonG2 b = CrearBoton("Pestana_" + id, nombre,
+                                       margen + col * (anchoPest + separacion), y + fila * (altoPestana + separacion),
+                                       anchoPest, altoPestana, colorPestana, () => SeleccionarPestana(indice));
+                b.texto.fontSizeMax = 15f;
+                botonesPestana.Add(b);
+            }
+            y += filasPestanas * (altoPestana + separacion);
+        }
 
         // Rejilla de objetos (ranuras reutilizables entre páginas).
         float anchoObj = (anchoUtil - separacion * (columnas - 1)) / columnas;
@@ -458,7 +546,9 @@ public class PanelObjetos : MonoBehaviour
                                     FontStyles.Normal, TextAlignmentOptions.TopLeft);
         textoRespuesta.color = new Color(0.85f, 0.9f, 0.95f, 1f);
 
-        MostrarPagina(0);
+        // Vuelve a la pestaña que estaba elegida (si sigue existiendo).
+        int previa = string.IsNullOrEmpty(categoriaActual) ? 0 : pestanas.FindIndex(x => x != null && x.id == categoriaActual);
+        SeleccionarPestana(previa < 0 ? 0 : previa);
     }
 
     /// <summary>RectTransform medido desde la esquina superior izquierda del padre (y hacia abajo).</summary>
@@ -504,6 +594,10 @@ public class PanelObjetos : MonoBehaviour
         TextMeshProUGUI tmp = CrearTexto("Texto", rt, 4f, 2f, ancho - 8f, alto - 4f, etiqueta, tamanoLetra,
                                          FontStyles.Bold, TextAlignmentOptions.Center);
         tmp.textWrappingMode = TextWrappingModes.NoWrap;
+        // Nombres largos ("Refrigeradora", "Iluminación") se achican en lugar de cortarse.
+        tmp.enableAutoSizing = true;
+        tmp.fontSizeMin = 10f;
+        tmp.fontSizeMax = tamanoLetra;
 
         // Collider en un hijo propio: capa Ignore Raycast (el visor no lo ve) y trigger (no estorba al jugador).
         GameObject col = new GameObject("G2_BTN_" + accion + "_col");

@@ -97,9 +97,17 @@ public class ObjetosDinamicos : MonoBehaviour
     /// <summary>Única entrada para texto escrito, botones y voz.</summary>
     public void EjecutarTexto(string texto)
     {
-        if (!PuedeColocar()) return;
-
         Comando c = InterpreteComandos.Interpretar(texto, catalogo);
+
+        // Cambiar de pestaña solo toca la interfaz: vale en cualquier modo.
+        if (c.accion == AccionComando.MostrarCategoria)
+        {
+            string nombre = panel != null ? panel.MostrarCategoria(c.idCategoria) : "";
+            Responder(string.IsNullOrEmpty(nombre) ? "Esa categoría no tiene objetos." : "Mostrando: " + nombre);
+            return;
+        }
+
+        if (!PuedeColocar()) return;
         switch (c.accion)
         {
             case AccionComando.Colocar:

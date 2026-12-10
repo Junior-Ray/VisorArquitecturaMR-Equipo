@@ -1,14 +1,122 @@
 {
     "version": 1,
+    "categorias": [
+        {
+            "id": "sala",
+            "etiqueta": "Sala",
+            "sinonimos": [
+                "salas",
+                "living",
+                "estar",
+                "recibidor"
+            ],
+            "orden": 1
+        },
+        {
+            "id": "comedor",
+            "etiqueta": "Comedor",
+            "sinonimos": [
+                "comedores"
+            ],
+            "orden": 2
+        },
+        {
+            "id": "dormitorio",
+            "etiqueta": "Dormitorio",
+            "sinonimos": [
+                "dormitorios",
+                "cuarto",
+                "cuartos",
+                "habitación",
+                "habitaciones",
+                "recámara",
+                "alcoba"
+            ],
+            "orden": 3
+        },
+        {
+            "id": "cocina",
+            "etiqueta": "Cocina",
+            "sinonimos": [
+                "cocinas"
+            ],
+            "orden": 4
+        },
+        {
+            "id": "bano",
+            "etiqueta": "Baño",
+            "sinonimos": [
+                "baños",
+                "servicio",
+                "servicios"
+            ],
+            "orden": 5
+        },
+        {
+            "id": "oficina",
+            "etiqueta": "Oficina",
+            "sinonimos": [
+                "oficinas",
+                "estudio",
+                "despacho",
+                "trabajo"
+            ],
+            "orden": 6
+        },
+        {
+            "id": "exterior",
+            "etiqueta": "Exterior",
+            "sinonimos": [
+                "exteriores",
+                "jardín",
+                "jardines",
+                "patio",
+                "patios",
+                "terraza",
+                "afuera"
+            ],
+            "orden": 7
+        },
+        {
+            "id": "iluminacion",
+            "etiqueta": "Iluminación",
+            "sinonimos": [
+                "luces"
+            ],
+            "orden": 8
+        },
+        {
+            "id": "decoracion",
+            "etiqueta": "Decoración",
+            "sinonimos": [
+                "decoraciones",
+                "adornos",
+                "decorado"
+            ],
+            "orden": 9
+        },
+        {
+            "id": "otros",
+            "etiqueta": "Otros",
+            "sinonimos": [],
+            "orden": 99
+        }
+    ],
     "objetos": [
         {
             "id": "velador",
             "etiqueta": "Velador",
+            "categoria": "dormitorio",
             "sinonimos": [
                 "veladores",
                 "mesita",
                 "mesitas",
-                "buró"
+                "buró",
+                "burós",
+                "mesilla",
+                "mesillas",
+                "nochero",
+                "nocheros"
             ],
             "url": "modelos/velador.glb",
             "sha256": "ea00a48ccdd1f73f9ba0a74a174c2ee5d8d0f1c6661f468342df36eb6353c440",
@@ -23,12 +131,16 @@
         {
             "id": "ropero",
             "etiqueta": "Ropero",
+            "categoria": "dormitorio",
             "sinonimos": [
                 "roperos",
                 "armario",
                 "armarios",
                 "closet",
-                "clóset"
+                "clóset",
+                "clósets",
+                "guardarropa",
+                "placard"
             ],
             "url": "modelos/ropero.glb",
             "sha256": "9a4fbd533ff7b0e86e7b1ed7fef3401f476eb45c75ea2759aa23ca0fa2880cf5",
@@ -43,11 +155,15 @@
         {
             "id": "televisor",
             "etiqueta": "Televisor",
+            "categoria": "sala",
             "sinonimos": [
                 "televisores",
                 "tele",
+                "teles",
                 "tv",
-                "televisión"
+                "televisión",
+                "pantalla",
+                "pantallas"
             ],
             "url": "modelos/televisor.glb",
             "sha256": "55088d45f3b285b9932a38d1573fe15e0980bcd0cdb620dd4e5578daf748e0aa",
@@ -62,15 +178,194 @@
         {
             "id": "alfombra",
             "etiqueta": "Alfombra",
+            "categoria": "decoracion",
             "sinonimos": [
                 "alfombras",
                 "tapete",
-                "tapetes"
+                "tapetes",
+                "moqueta",
+                "felpudo"
             ],
             "url": "modelos/alfombra.glb",
             "sha256": "9d7a6061ce1190291579d46b4be4ab5d023a3173f120104a4a99a34dc247f472",
             "bytes": 2968,
             "triangulos": 24,
+            "escala": 1.0,
+            "rotacionY": 0.0,
+            "licencia": "CC0",
+            "autor": "Grupo 2 (provisional)",
+            "fuente": "Unity: primitivas"
+        },
+        {
+            "id": "comoda",
+            "etiqueta": "Cómoda",
+            "categoria": "dormitorio",
+            "sinonimos": [
+                "cómoda",
+                "cómodas",
+                "cajonera",
+                "cajoneras",
+                "chifonier"
+            ],
+            "url": "modelos/comoda.glb",
+            "sha256": "248d7791937d42a7e5ef99b5bb0ab1485c80073b91f092b1f4bf8c71361e2112",
+            "bytes": 7220,
+            "triangulos": 84,
+            "escala": 1.0,
+            "rotacionY": 0.0,
+            "licencia": "CC0",
+            "autor": "Grupo 2 (provisional)",
+            "fuente": "Unity: primitivas"
+        },
+        {
+            "id": "escritorio",
+            "etiqueta": "Escritorio",
+            "categoria": "oficina",
+            "sinonimos": [
+                "escritorios",
+                "pupitre",
+                "pupitres"
+            ],
+            "url": "modelos/escritorio.glb",
+            "sha256": "44fca3e12762fa527724ab33904d903291ce51e16758e7b502649d507bf3e858",
+            "bytes": 6504,
+            "triangulos": 72,
+            "escala": 1.0,
+            "rotacionY": 0.0,
+            "licencia": "CC0",
+            "autor": "Grupo 2 (provisional)",
+            "fuente": "Unity: primitivas"
+        },
+        {
+            "id": "refrigeradora",
+            "etiqueta": "Refrigeradora",
+            "categoria": "cocina",
+            "sinonimos": [
+                "refrigeradoras",
+                "refri",
+                "refrigerador",
+                "refrigeradores",
+                "nevera",
+                "neveras",
+                "heladera",
+                "heladeras",
+                "frigorífico",
+                "frigoríficos",
+                "congeladora"
+            ],
+            "url": "modelos/refrigeradora.glb",
+            "sha256": "297a0ab69d4c4990a285a03382d183b1cfd22f20648b9c4ad6236b4e6dbb7200",
+            "bytes": 4448,
+            "triangulos": 48,
+            "escala": 1.0,
+            "rotacionY": 0.0,
+            "licencia": "CC0",
+            "autor": "Grupo 2 (provisional)",
+            "fuente": "Unity: primitivas"
+        },
+        {
+            "id": "estufa",
+            "etiqueta": "Estufa",
+            "categoria": "cocina",
+            "sinonimos": [
+                "estufas",
+                "cocina",
+                "cocinas",
+                "hornilla",
+                "hornillas",
+                "fogón",
+                "horno",
+                "hornos"
+            ],
+            "url": "modelos/estufa.glb",
+            "sha256": "f27478e21b429ab1a3e7291273b99a914da4bdfaac071057b494f1598a3cfde3",
+            "bytes": 15996,
+            "triangulos": 356,
+            "escala": 1.0,
+            "rotacionY": 0.0,
+            "licencia": "CC0",
+            "autor": "Grupo 2 (provisional)",
+            "fuente": "Unity: primitivas"
+        },
+        {
+            "id": "taburete",
+            "etiqueta": "Taburete",
+            "categoria": "cocina",
+            "sinonimos": [
+                "taburetes",
+                "banqueta",
+                "banquetas",
+                "banquito",
+                "banquitos"
+            ],
+            "url": "modelos/taburete.glb",
+            "sha256": "c89a1f394e075dcb1a53d8db92c95905b53681c9029c1e7f5c49775b3dbb6a2a",
+            "bytes": 10816,
+            "triangulos": 240,
+            "escala": 1.0,
+            "rotacionY": 0.0,
+            "licencia": "CC0",
+            "autor": "Grupo 2 (provisional)",
+            "fuente": "Unity: primitivas"
+        },
+        {
+            "id": "inodoro",
+            "etiqueta": "Inodoro",
+            "categoria": "bano",
+            "sinonimos": [
+                "inodoros",
+                "wáter",
+                "váter",
+                "retrete",
+                "retretes",
+                "sanitario",
+                "excusado",
+                "toilet"
+            ],
+            "url": "modelos/inodoro.glb",
+            "sha256": "9800a56f1539714870f3a3b0ac53242384fcdd06cadc5ace8c1a4c2054b53e1c",
+            "bytes": 9144,
+            "triangulos": 184,
+            "escala": 1.0,
+            "rotacionY": 0.0,
+            "licencia": "CC0",
+            "autor": "Grupo 2 (provisional)",
+            "fuente": "Unity: primitivas"
+        },
+        {
+            "id": "lavatorio",
+            "etiqueta": "Lavatorio",
+            "categoria": "bano",
+            "sinonimos": [
+                "lavatorios",
+                "lavabo",
+                "lavabos",
+                "lavamanos",
+                "pileta"
+            ],
+            "url": "modelos/lavatorio.glb",
+            "sha256": "a3fa825f7580f596d45d556869eb1c1b7c01e0fca55ec421a2ab516295d0127b",
+            "bytes": 4440,
+            "triangulos": 48,
+            "escala": 1.0,
+            "rotacionY": 0.0,
+            "licencia": "CC0",
+            "autor": "Grupo 2 (provisional)",
+            "fuente": "Unity: primitivas"
+        },
+        {
+            "id": "espejo",
+            "etiqueta": "Espejo",
+            "categoria": "bano",
+            "sinonimos": [
+                "espejos",
+                "tocador",
+                "luna"
+            ],
+            "url": "modelos/espejo.glb",
+            "sha256": "c9cee899b546de87697cc08661eca767aa176f67d158f927a6c6b85076d939a4",
+            "bytes": 3728,
+            "triangulos": 36,
             "escala": 1.0,
             "rotacionY": 0.0,
             "licencia": "CC0",

@@ -42,14 +42,27 @@ public static class GeneradorCatalogoObjetos
             AssetDatabase.CreateAsset(catalogo, RutaCatalogo);
         }
 
-        Registrar(catalogo, "silla", "Silla", new[] { "sillas", "asiento" }, ArmarSilla);
-        Registrar(catalogo, "mesa", "Mesa", new[] { "mesas", "escritorio" }, ArmarMesa);
-        Registrar(catalogo, "sofa", "Sofá", new[] { "sofás", "sillón", "sillones", "mueble" }, ArmarSofa);
-        Registrar(catalogo, "cama", "Cama", new[] { "camas" }, ArmarCama);
-        Registrar(catalogo, "planta", "Planta", new[] { "plantas", "maceta", "árbol" }, ArmarPlanta);
-        Registrar(catalogo, "lampara", "Lámpara", new[] { "lámpara", "lámparas", "luz" }, ArmarLampara);
-        Registrar(catalogo, "banca", "Banca", new[] { "bancas", "banco", "bancos" }, ArmarBanca);
-        Registrar(catalogo, "estante", "Estante", new[] { "estantes", "librero", "repisa" }, ArmarEstante);
+        RegistrarCategorias(catalogo);
+
+        // Sinónimos: UNA palabra cada uno (el intérprete y la voz buscan palabra por palabra).
+        // Los plurales en -s / -es / -ces se reconocen solos, pero se listan para la gramática de voz.
+        Registrar(catalogo, "silla", "Silla", "comedor", ArmarSilla,
+                  new[] { "sillas", "asiento", "asientos", "silleta", "silletas" });
+        Registrar(catalogo, "mesa", "Mesa", "comedor", ArmarMesa,
+                  new[] { "mesas", "mesón", "mesones" },
+                  retirar: new[] { "escritorio" }); // Ahora es un objeto propio (catálogo remoto).
+        Registrar(catalogo, "sofa", "Sofá", "sala", ArmarSofa,
+                  new[] { "sofás", "sillón", "sillones", "mueble", "muebles", "canapé", "diván", "sofacama" });
+        Registrar(catalogo, "cama", "Cama", "dormitorio", ArmarCama,
+                  new[] { "camas", "catre", "catres", "colchón", "colchones" });
+        Registrar(catalogo, "planta", "Planta", "decoracion", ArmarPlanta,
+                  new[] { "plantas", "maceta", "macetas", "macetero", "árbol", "árboles", "arbusto", "flor", "flores" });
+        Registrar(catalogo, "lampara", "Lámpara", "iluminacion", ArmarLampara,
+                  new[] { "lámpara", "lámparas", "luz", "luces", "foco", "focos", "farol", "faroles", "lamparita" });
+        Registrar(catalogo, "banca", "Banca", "exterior", ArmarBanca,
+                  new[] { "bancas", "banco", "bancos", "banquillo", "banquillos", "poyo" });
+        Registrar(catalogo, "estante", "Estante", "oficina", ArmarEstante,
+                  new[] { "estantes", "librero", "libreros", "repisa", "repisas", "estantería", "estanterías", "anaquel" });
 
         catalogo.InvalidarIndice();
         EditorUtility.SetDirty(catalogo);
@@ -62,8 +75,43 @@ public static class GeneradorCatalogoObjetos
     // Catálogo
     // ---------------------------------------------------------------------------------------------
 
-    private static void Registrar(CatalogoObjetos catalogo, string id, string etiqueta, string[] sinonimos,
-                                  System.Action<Transform> armar)
+    /// <summary>Pestañas del panel (las comparte el catálogo remoto de ejemplo).</summary>
+    internal static readonly CategoriaRemota[] Categorias =
+    {
+        new CategoriaRemota { id = "sala", etiqueta = "Sala", orden = 1,
+            sinonimos = new[] { "salas", "living", "estar", "recibidor" } },
+        new CategoriaRemota { id = "comedor", etiqueta = "Comedor", orden = 2, sinonimos = new[] { "comedores" } },
+        new CategoriaRemota { id = "dormitorio", etiqueta = "Dormitorio", orden = 3,
+            sinonimos = new[] { "dormitorios", "cuarto", "cuartos", "habitación", "habitaciones", "recámara", "alcoba" } },
+        new CategoriaRemota { id = "cocina", etiqueta = "Cocina", orden = 4, sinonimos = new[] { "cocinas" } },
+        new CategoriaRemota { id = "bano", etiqueta = "Baño", orden = 5, sinonimos = new[] { "baños", "servicio", "servicios" } },
+        new CategoriaRemota { id = "oficina", etiqueta = "Oficina", orden = 6,
+            sinonimos = new[] { "oficinas", "estudio", "despacho", "trabajo" } },
+        new CategoriaRemota { id = "exterior", etiqueta = "Exterior", orden = 7,
+            sinonimos = new[] { "exteriores", "jardín", "jardines", "patio", "patios", "terraza", "afuera" } },
+        new CategoriaRemota { id = "iluminacion", etiqueta = "Iluminación", orden = 8, sinonimos = new[] { "luces" } },
+        new CategoriaRemota { id = "decoracion", etiqueta = "Decoración", orden = 9,
+            sinonimos = new[] { "decoraciones", "adornos", "decorado" } },
+        new CategoriaRemota { id = CatalogoObjetos.CategoriaOtros, etiqueta = "Otros", orden = 99, sinonimos = new string[0] },
+    };
+
+    private static void RegistrarCategorias(CatalogoObjetos catalogo)
+    {
+        foreach (CategoriaRemota d in Categorias)
+        {
+            CategoriaObjeto c = catalogo.categorias.Find(x => x != null && x.id == d.id);
+            if (c == null)
+            {
+                c = new CategoriaObjeto { id = d.id, etiqueta = d.etiqueta, orden = d.orden };
+                catalogo.categorias.Add(c);
+            }
+            if (string.IsNullOrEmpty(c.etiqueta)) c.etiqueta = d.etiqueta;
+            c.sinonimos = Unir(c.sinonimos, d.sinonimos);
+        }
+    }
+
+    private static void Registrar(CatalogoObjetos catalogo, string id, string etiqueta, string categoria,
+                                  System.Action<Transform> armar, string[] sinonimos, string[] retirar = null)
     {
         string rutaPrefab = RutaPrefabs + "/" + id + ".prefab";
 
@@ -79,7 +127,14 @@ public static class GeneradorCatalogoObjetos
         if (esProvisional) entrada.prefab = CrearPrefab(id, rutaPrefab, armar);
 
         if (string.IsNullOrEmpty(entrada.etiqueta)) entrada.etiqueta = etiqueta;
+        if (string.IsNullOrEmpty(entrada.categoria)) entrada.categoria = categoria;
         entrada.sinonimos = Unir(entrada.sinonimos, sinonimos);
+        if (retirar != null)
+        {
+            List<string> lista = new List<string>(entrada.sinonimos);
+            lista.RemoveAll(x => System.Array.IndexOf(retirar, x) >= 0);
+            entrada.sinonimos = lista.ToArray();
+        }
     }
 
     /// <summary>Sinónimos existentes + los de la lista, sin repetir.</summary>

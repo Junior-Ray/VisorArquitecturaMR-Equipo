@@ -28,6 +28,7 @@ public static class PruebasInterprete
     private const AccionComando Todo = AccionComando.EliminarTodo;
     private const AccionComando Rot = AccionComando.Rotar;
     private const AccionComando Nada = AccionComando.Desconocido;
+    private const AccionComando Ver = AccionComando.MostrarCategoria;
 
     private static readonly Caso[] Casos =
     {
@@ -47,7 +48,7 @@ public static class PruebasInterprete
         new Caso("pon la luz ahí", Col, "lampara"),
         new Caso("pon las luces", Col, "lampara"),
         new Caso("agrega un librero", Col, "estante"),
-        new Caso("coloca un escritorio", Col, "mesa"),
+        new Caso("coloca un mesón", Col, "mesa"),
         new Caso("Eh, pon un banco.", Col, "banca"),
         new Caso("pon dos sillas", Col, "silla"),
         new Caso("quiero un sillón", Col, "sofa"),
@@ -74,12 +75,52 @@ public static class PruebasInterprete
         new Caso("Gira la mesa.", Rot, "mesa"),
         new Caso("rotar", Rot),
         new Caso("voltea", Rot),
+        // Vocabulario ampliado: pronombres pegados, formas habladas, más verbos y sinónimos
+        new Caso("Colócame una silla aquí.", Col, "silla"),
+        new Caso("ponme un sofá", Col, "sofa"),
+        new Caso("agrégame dos lámparas", Col, "lampara"),
+        new Caso("me pones una mesa por favor", Col, "mesa"),
+        new Caso("vamos a poner una cama", Col, "cama"),
+        new Caso("pongamos una maceta", Col, "planta"),
+        new Caso("oye, mete otro banco", Col, "banca"),
+        new Caso("ubica una estantería ahí", Col, "estante"),
+        new Caso("necesito un foco", Col, "lampara"),
+        new Caso("dame un catre", Col, "cama"),
+        new Caso("trae unas flores", Col, "planta"),
+        new Caso("quisiera un diván", Col, "sofa"),
+        new Caso("instala un farol en el jardín", Col, "lampara"),
+        new Caso("hay que poner otra silleta", Col, "silla"),
+        new Caso("mesón", Col, "mesa"),
+        new Caso("Quítalo.", Ult),
+        new Caso("bórralo", Ult),
+        new Caso("elimina el anterior", Ult),
+        new Caso("retira la última silla", Ult),
+        new Caso("anula eso", Ult),
+        new Caso("limpia todo", Todo),
+        new Caso("vaciar", Todo),
+        new Caso("saca todos los objetos", Todo),
+        new Caso("gíralo", Rot),
+        new Caso("dale la vuelta", Rot),
+        new Caso("media vuelta", Rot),
+        new Caso("voltea el sofá", Rot, "sofa"),
+        // Cambiar de pestaña (categoría)
+        new Caso("muestra la cocina", Ver),
+        new Caso("Ver dormitorio.", Ver),
+        new Caso("abre baño", Ver),
+        new Caso("muéstrame el jardín", Ver),
+        new Caso("categoría oficina", Ver),
+        new Caso("cambia a sala", Ver),
+        new Caso("muestra todo", Ver),
+        new Caso("muestra luces", Ver),
         // No entendidas
         new Caso("hola", Nada),
         new Caso("", Nada),
         new Caso("pon", Nada),
         new Caso("colocar avión", Nada),
         new Caso("todo", Nada),
+        new Caso("muestra", Nada),
+        new Caso("pon todo", Nada),
+        new Caso("vamos", Nada),
     };
 
     [MenuItem("Visor/Grupo 2/Probar intérprete")]
@@ -94,7 +135,8 @@ public static class PruebasInterprete
         foreach (Caso caso in Casos)
         {
             Comando c = InterpreteComandos.Interpretar(caso.frase, catalogo);
-            bool ok = c.accion == caso.accion && (caso.id.Length == 0 || c.idObjeto == caso.id);
+            bool ok = c.accion == caso.accion && (caso.id.Length == 0 || c.idObjeto == caso.id) &&
+                      (caso.accion != Ver || CategoriaEsperada(caso.frase) == c.idCategoria);
             if (ok) correctas++;
             else fallos.AppendLine("  FALLA: \"" + caso.frase + "\" → " + c.accion + " '" + c.idObjeto +
                                    "' (esperado " + caso.accion + " '" + caso.id + "')");
@@ -132,6 +174,14 @@ public static class PruebasInterprete
             else fallos.AppendLine("  FALLA: \"" + frase + "\" → " + c.accion + " '" + c.idObjeto + "' (esperado " + accion + " '" + id + "')");
         }
 
+        void CasoCategoria(string frase, string idCategoria)
+        {
+            total++;
+            Comando c = InterpreteComandos.Interpretar(frase, cat);
+            if (c.accion == AccionComando.MostrarCategoria && c.idCategoria == idCategoria) ok++;
+            else fallos.AppendLine("  FALLA: \"" + frase + "\" → " + c.accion + " cat '" + c.idCategoria + "' (esperado MostrarCategoria '" + idCategoria + "')");
+        }
+
         // 1. XML válido y sin referencias rotas.
         string srgs = GramaticaComandos.GenerarSRGS(cat);
         total++;
@@ -142,6 +192,14 @@ public static class PruebasInterprete
             XmlNamespaceManager ns = new XmlNamespaceManager(doc.NameTable);
             ns.AddNamespace("g", "http://www.w3.org/2001/06/grammar");
             bool referenciasOk = true;
+            // SRGS: dentro de <one-of> solo puede haber <item>.
+            foreach (XmlElement o in doc.SelectNodes("//g:one-of", ns))
+                foreach (XmlNode h in o.ChildNodes)
+                    if (h is XmlElement he && he.LocalName != "item")
+                    {
+                        referenciasOk = false;
+                        fallos.AppendLine("  FALLA: <one-of> contiene <" + he.LocalName + "> (solo se permite <item>).");
+                    }
             foreach (XmlElement r in doc.SelectNodes("//g:ruleref", ns))
             {
                 string destino = r.GetAttribute("uri").TrimStart('#');
@@ -178,6 +236,25 @@ public static class PruebasInterprete
             Caso(v + " la silla", AccionComando.EliminarUltimo, "");
         }
         foreach (string v in GramaticaComandos.VerbosGirar) Caso(v, AccionComando.Rotar, "");
+        foreach (string v in GramaticaComandos.VerbosLimpiar)
+        {
+            Caso(v, AccionComando.EliminarTodo, "");
+            Caso(v + " todo", AccionComando.EliminarTodo, "");
+        }
+        foreach (string v in GramaticaComandos.VerbosDeshacer) Caso(v, AccionComando.EliminarUltimo, "");
+        // Cada forma de nombrar cada categoría, con cada verbo de mostrar → MostrarCategoria con su id.
+        foreach (CategoriaObjeto categ in cat.categorias)
+        {
+            if (categ == null || string.IsNullOrEmpty(categ.id)) continue;
+            List<string> formas = new List<string> { categ.etiqueta, categ.id };
+            if (categ.sinonimos != null) formas.AddRange(categ.sinonimos);
+            foreach (string f in formas)
+            {
+                if (string.IsNullOrWhiteSpace(f)) continue;
+                foreach (string v in GramaticaComandos.VerbosMostrar) CasoCategoria(v + " " + f.ToLowerInvariant(), categ.id);
+            }
+        }
+        foreach (string v in GramaticaComandos.VerbosMostrar) CasoCategoria(v + " todo", "");
         foreach (string a in GramaticaComandos.Articulos) Caso("coloca " + a + " mesa", AccionComando.Colocar, "mesa");
         Caso("quiero poner una cama por favor", AccionComando.Colocar, "cama");
         Caso("puedes agregar una planta ahí", AccionComando.Colocar, "planta");
@@ -188,6 +265,20 @@ public static class PruebasInterprete
         if (ok == total) Debug.Log(resumen);
         else Debug.LogError(resumen + "\n" + fallos);
         Object.DestroyImmediate(cat);
+    }
+
+    /// <summary>Categoría que debe salir de cada frase "Ver" de la lista.</summary>
+    private static string CategoriaEsperada(string frase)
+    {
+        string f = CatalogoObjetos.Normalizar(frase);
+        if (f.Contains("cocina")) return "cocina";
+        if (f.Contains("dormitorio")) return "dormitorio";
+        if (f.Contains("bano")) return "bano";
+        if (f.Contains("jardin")) return "exterior";
+        if (f.Contains("oficina")) return "oficina";
+        if (f.Contains("sala")) return "sala";
+        if (f.Contains("luces")) return "iluminacion";
+        return ""; // "muestra todo"
     }
 
     private static CatalogoObjetos CatalogoTemporal()
@@ -201,6 +292,8 @@ public static class PruebasInterprete
         c.entradas.Add(new EntradaObjeto { id = "lampara", sinonimos = new[] { "lámpara", "lámparas", "luz" } });
         c.entradas.Add(new EntradaObjeto { id = "banca", sinonimos = new[] { "bancas", "banco", "bancos" } });
         c.entradas.Add(new EntradaObjeto { id = "estante", sinonimos = new[] { "estantes", "librero", "repisa" } });
+        foreach (CategoriaRemota d in GeneradorCatalogoObjetos.Categorias)
+            c.categorias.Add(new CategoriaObjeto { id = d.id, etiqueta = d.etiqueta, sinonimos = d.sinonimos, orden = d.orden });
         return c;
     }
 }

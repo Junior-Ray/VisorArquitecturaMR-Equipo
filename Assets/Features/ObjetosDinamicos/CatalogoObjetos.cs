@@ -32,6 +32,9 @@ public class EntradaObjeto
     [Tooltip("Texto para botones y mensajes, con tildes. Ej: Sofá. Si está vacío se usa el id.")]
     public string etiqueta;
 
+    [Tooltip("id de la categoría (pestaña del panel). Ej: sala, dormitorio, cocina. Vacío = otros.")]
+    public string categoria;
+
     [Header("Modelo remoto (solo si no hay prefab)")]
     [Tooltip("URL del .glb normalizado (escala en metros, pivote en la base, frente +Z).")]
     public string urlModelo;
@@ -77,12 +80,34 @@ public class EntradaObjeto
     }
 }
 
+/// <summary>Pestaña del panel. Los objetos la referencian por id (EntradaObjeto.categoria).</summary>
+[System.Serializable]
+public class CategoriaObjeto
+{
+    [Tooltip("Minúsculas y sin tildes. Ej: bano")]
+    public string id;
+    [Tooltip("Texto de la pestaña, con tildes. Ej: Baño")]
+    public string etiqueta;
+    [Tooltip("Palabras para «muestra ...» por voz o texto. Ej: baños, servicio")]
+    public string[] sinonimos;
+    [Tooltip("Orden de la pestaña (menor = más a la izquierda).")]
+    public int orden;
+
+    public string NombreVisible => !string.IsNullOrEmpty(etiqueta) ? etiqueta
+        : string.IsNullOrEmpty(id) ? "" : char.ToUpperInvariant(id[0]) + id.Substring(1);
+}
+
 [CreateAssetMenu(menuName = "Visor/Catalogo Objetos", fileName = "CatalogoObjetos")]
 public class CatalogoObjetos : ScriptableObject
 {
     public const string RutaResources = "ObjetosDinamicos/CatalogoObjetos";
 
     public List<EntradaObjeto> entradas = new List<EntradaObjeto>();
+
+    [Tooltip("Pestañas del panel. Un objeto cuya categoría no esté aquí igual aparece (con su id como nombre).")]
+    public List<CategoriaObjeto> categorias = new List<CategoriaObjeto>();
+
+    public const string CategoriaOtros = "otros";
 
     [Header("Catálogo remoto (opcional)")]
     [Tooltip("URL del manifiesto JSON (https://.../catalogo.json). Vacío = solo el catálogo local.\n" +
@@ -92,6 +117,7 @@ public class CatalogoObjetos : ScriptableObject
 
     // Índice palabra normalizada → entrada. Se arma la primera vez que se busca.
     private Dictionary<string, EntradaObjeto> indice;
+    private Dictionary<string, CategoriaObjeto> indiceCategorias;
 
     /// <summary>Devuelve la entrada cuyo id o sinónimo coincide con la palabra, o null.
     /// Normaliza (minúsculas, sin tildes) y prueba también sin la "s" / "es" final.</summary>
@@ -100,15 +126,53 @@ public class CatalogoObjetos : ScriptableObject
         if (string.IsNullOrEmpty(palabra)) return null;
         if (indice == null) ConstruirIndice();
 
-        string p = Normalizar(palabra);
+        return BuscarEn(indice, Normalizar(palabra));
+    }
+
+    /// <summary>Busca la palabra (ya normalizada) y, si no está, prueba sus plurales.</summary>
+    private static T BuscarEn<T>(Dictionary<string, T> dic, string p) where T : class
+    {
         if (p.Length == 0) return null;
-        if (indice.TryGetValue(p, out EntradaObjeto e)) return e;
+        if (dic.TryGetValue(p, out T e)) return e;
 
         // Plurales: "sillas" → "silla", "sillones" → "sillon", "luces" → "luz".
-        if (p.Length > 3 && p.EndsWith("ces") && indice.TryGetValue(p.Substring(0, p.Length - 3) + "z", out e)) return e;
-        if (p.Length > 3 && p.EndsWith("es") && indice.TryGetValue(p.Substring(0, p.Length - 2), out e)) return e;
-        if (p.Length > 2 && p.EndsWith("s") && indice.TryGetValue(p.Substring(0, p.Length - 1), out e)) return e;
+        if (p.Length > 3 && p.EndsWith("ces") && dic.TryGetValue(p.Substring(0, p.Length - 3) + "z", out e)) return e;
+        if (p.Length > 3 && p.EndsWith("es") && dic.TryGetValue(p.Substring(0, p.Length - 2), out e)) return e;
+        if (p.Length > 2 && p.EndsWith("s") && dic.TryGetValue(p.Substring(0, p.Length - 1), out e)) return e;
         return null;
+    }
+
+    private static void AgregarA<T>(Dictionary<string, T> dic, string palabra, T valor)
+    {
+        string p = Normalizar(palabra);
+        // El primero gana: si dos entradas comparten sinónimo, se queda la que aparece antes.
+        if (p.Length > 0 && !dic.ContainsKey(p)) dic.Add(p, valor);
+    }
+
+    /// <summary>Categoría cuyo id, etiqueta o sinónimo coincide con la palabra (con plurales), o null.</summary>
+    public CategoriaObjeto BuscarCategoria(string palabra)
+    {
+        if (string.IsNullOrEmpty(palabra)) return null;
+        if (indiceCategorias == null)
+        {
+            indiceCategorias = new Dictionary<string, CategoriaObjeto>();
+            foreach (CategoriaObjeto c in categorias)
+            {
+                if (c == null || string.IsNullOrEmpty(c.id)) continue;
+                AgregarA(indiceCategorias, c.id, c);
+                AgregarA(indiceCategorias, c.etiqueta, c);
+                if (c.sinonimos != null) foreach (string s in c.sinonimos) AgregarA(indiceCategorias, s, c);
+            }
+        }
+        return BuscarEn(indiceCategorias, Normalizar(palabra));
+    }
+
+    /// <summary>Categoría por id; si no está definida, una provisional con el id como nombre.</summary>
+    public CategoriaObjeto CategoriaDe(EntradaObjeto e)
+    {
+        string id = e == null || string.IsNullOrEmpty(e.categoria) ? CategoriaOtros : Normalizar(e.categoria);
+        foreach (CategoriaObjeto c in categorias) if (c != null && c.id == id) return c;
+        return new CategoriaObjeto { id = id, etiqueta = id == CategoriaOtros ? "Otros" : null, orden = 1000 };
     }
 
     /// <summary>Busca por id exacto (lo usa el colocador).</summary>
@@ -141,17 +205,13 @@ public class CatalogoObjetos : ScriptableObject
         {
             if (e == null || string.IsNullOrEmpty(e.id)) continue;
             Agregar(e.id, e);
+            Agregar(e.etiqueta, e);
             if (e.sinonimos == null) continue;
             foreach (string s in e.sinonimos) Agregar(s, e);
         }
     }
 
-    private void Agregar(string palabra, EntradaObjeto e)
-    {
-        string p = Normalizar(palabra);
-        // El primero gana: si dos entradas comparten sinónimo, se queda la que aparece antes.
-        if (p.Length > 0 && !indice.ContainsKey(p)) indice.Add(p, e);
-    }
+    private void Agregar(string palabra, EntradaObjeto e) { AgregarA(indice, palabra, e); }
 
     /// <summary>
     /// Suma al catálogo los objetos del manifiesto remoto. Las entradas locales con prefab tienen
@@ -159,8 +219,25 @@ public class CatalogoObjetos : ScriptableObject
     /// </summary>
     public int Fusionar(ManifiestoCatalogo manifiesto, System.Func<string, string> resolverUrl)
     {
-        if (manifiesto == null || manifiesto.objetos == null) return 0;
+        if (manifiesto == null) return 0;
         int cambios = 0;
+        if (manifiesto.categorias != null)
+        {
+            foreach (CategoriaRemota cr in manifiesto.categorias)
+            {
+                if (cr == null || string.IsNullOrEmpty(cr.id)) continue;
+                string cid = Normalizar(cr.id);
+                CategoriaObjeto c = categorias.Find(x => x != null && x.id == cid);
+                if (c == null)
+                {
+                    c = new CategoriaObjeto { id = cid, etiqueta = cr.etiqueta, orden = cr.orden };
+                    categorias.Add(c);
+                    cambios++;
+                }
+                c.sinonimos = UnirSinonimos(c.sinonimos, cr.sinonimos);
+            }
+        }
+        if (manifiesto.objetos == null) { InvalidarIndice(); return cambios; }
         foreach (ModeloRemoto m in manifiesto.objetos)
         {
             if (m == null || string.IsNullOrEmpty(m.id) || string.IsNullOrEmpty(m.url)) continue;
@@ -180,6 +257,7 @@ public class CatalogoObjetos : ScriptableObject
             }
 
             if (string.IsNullOrEmpty(e.etiqueta)) e.etiqueta = m.etiqueta;
+            if (string.IsNullOrEmpty(e.categoria)) e.categoria = m.categoria;
             e.sinonimos = UnirSinonimos(e.sinonimos, m.sinonimos);
             if (e.prefab != null) continue; // Local primero: no se reemplaza un prefab del build.
 
@@ -203,9 +281,9 @@ public class CatalogoObjetos : ScriptableObject
     }
 
     /// <summary>Obliga a rearmar el índice (llamar después de cambiar 'entradas' por código).</summary>
-    public void InvalidarIndice() { indice = null; }
+    public void InvalidarIndice() { indice = null; indiceCategorias = null; }
 
     // Si se edita el asset en el Inspector, el índice se rearma en la próxima búsqueda.
-    void OnValidate() { indice = null; }
-    void OnEnable() { indice = null; }
+    void OnValidate() { InvalidarIndice(); }
+    void OnEnable() { InvalidarIndice(); }
 }

@@ -64,6 +64,9 @@ public static class PruebasCatalogoRemoto
         CatalogoObjetos catalogo = asset != null ? Object.Instantiate(asset) : ScriptableObject.CreateInstance<CatalogoObjetos>();
         catalogo.urlManifiesto = ExportadorCatalogoRemoto.RutaManifiesto;
         int locales = catalogo.entradas.Count;
+        ManifiestoCatalogo leido = JsonUtility.FromJson<ManifiestoCatalogo>(File.ReadAllText(ExportadorCatalogoRemoto.RutaManifiesto));
+        int nuevosEsperados = 0;
+        foreach (ModeloRemoto m in leido.objetos) if (catalogo.BuscarPorId(m.id) == null) nuevosEsperados++;
 
         string cache = Path.GetFullPath(Path.Combine("Temp", "G2_CacheRemoto"));
         if (Directory.Exists(cache)) Directory.Delete(cache, true);
@@ -71,8 +74,12 @@ public static class PruebasCatalogoRemoto
         // 1. Manifiesto: se fusiona sin pisar los objetos locales.
         CatalogoRemoto remoto = new CatalogoRemoto(catalogo, cache);
         int cambios = await remoto.CargarManifiestoAsync();
-        Comprobar(cambios >= 4, "El manifiesto debería agregar al menos 4 objetos (agregó " + cambios + "). " + remoto.UltimoError);
-        Comprobar(catalogo.entradas.Count == locales + cambios, "Cantidad de entradas tras fusionar.");
+        Comprobar(cambios >= nuevosEsperados && nuevosEsperados >= 12,
+                  "El manifiesto debería agregar ≥ 12 objetos (nuevos: " + nuevosEsperados + ", cambios: " + cambios + "). " + remoto.UltimoError);
+        Comprobar(catalogo.entradas.Count == locales + nuevosEsperados, "Cantidad de entradas tras fusionar.");
+        EntradaObjeto refri = catalogo.BuscarPorId("refrigeradora");
+        Comprobar(refri != null && refri.categoria == "cocina", "La categoría del manifiesto debe llegar a la entrada.");
+        Comprobar(catalogo.BuscarCategoria("baños") != null, "Las categorías deben poder buscarse.");
         EntradaObjeto silla = catalogo.BuscarPorId("silla");
         Comprobar(silla == null || silla.prefab != null, "La silla local debe conservar su prefab.");
         Comprobar(File.Exists(Path.Combine(cache, "manifiesto.json")), "Debe guardar una copia del manifiesto.");
@@ -82,6 +89,10 @@ public static class PruebasCatalogoRemoto
         Comprobar(InterpreteComandos.Interpretar("coloca la tele", catalogo).idObjeto == "televisor", "«coloca la tele»");
         Comprobar(InterpreteComandos.Interpretar("Armarios.", catalogo).idObjeto == "ropero", "«Armarios.»");
         Comprobar(InterpreteComandos.Interpretar("agrega un tapete", catalogo).idObjeto == "alfombra", "«agrega un tapete»");
+        Comprobar(InterpreteComandos.Interpretar("ponme una nevera", catalogo).idObjeto == "refrigeradora", "«ponme una nevera»");
+        Comprobar(InterpreteComandos.Interpretar("pon una cocina", catalogo).idObjeto == "estufa", "«pon una cocina» → estufa");
+        Comprobar(InterpreteComandos.Interpretar("muestra la cocina", catalogo).idCategoria == "cocina", "«muestra la cocina» → pestaña");
+        Comprobar(InterpreteComandos.Interpretar("coloca un wáter", catalogo).idObjeto == "inodoro", "«coloca un wáter»");
 
         // 3. Descarga + SHA-256 + glTFast + normalización.
         EntradaObjeto velador = catalogo.BuscarPorId("velador");
