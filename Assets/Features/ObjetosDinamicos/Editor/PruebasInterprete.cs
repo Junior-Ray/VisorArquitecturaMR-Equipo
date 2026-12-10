@@ -6,7 +6,10 @@
 // Usa el CatalogoObjetos.asset real; si aún no existe, uno temporal en memoria con los mismos sinónimos.
 // Para agregar un caso: una línea más en Casos (frase, acción esperada, id esperado o "" si no aplica).
 // ------------------------------------------------------------------------------------------------
+using System.Collections.Generic;
+using System.IO;
 using System.Text;
+using System.Xml;
 using UnityEditor;
 using UnityEngine;
 
@@ -103,6 +106,88 @@ public static class PruebasInterprete
         else Debug.LogError(resumen + "\n" + fallos);
 
         if (temporal) Object.DestroyImmediate(catalogo);
+        ProbarGramatica();
+    }
+
+    /// <summary>
+    /// La gramática de voz (modo Comandos) solo deja decir ciertas frases: todas deben dar el comando
+    /// correcto en el intérprete. Se prueba con el catálogo local + el remoto de ejemplo.
+    /// </summary>
+    private static void ProbarGramatica()
+    {
+        CatalogoObjetos asset = Resources.Load<CatalogoObjetos>(CatalogoObjetos.RutaResources);
+        CatalogoObjetos cat = asset != null ? Object.Instantiate(asset) : CatalogoTemporal();
+        if (File.Exists(ExportadorCatalogoRemoto.RutaManifiesto))
+            cat.Fusionar(JsonUtility.FromJson<ManifiestoCatalogo>(File.ReadAllText(ExportadorCatalogoRemoto.RutaManifiesto)), u => u);
+        // El catálogo temporal no tiene prefabs: para la gramática basta con que "tengan modelo".
+        foreach (EntradaObjeto e in cat.entradas) if (!e.TieneModelo) e.urlModelo = "prueba";
+
+        int ok = 0, total = 0;
+        StringBuilder fallos = new StringBuilder();
+        void Caso(string frase, AccionComando accion, string id)
+        {
+            total++;
+            Comando c = InterpreteComandos.Interpretar(frase, cat);
+            if (c.accion == accion && (id.Length == 0 || c.idObjeto == id)) ok++;
+            else fallos.AppendLine("  FALLA: \"" + frase + "\" → " + c.accion + " '" + c.idObjeto + "' (esperado " + accion + " '" + id + "')");
+        }
+
+        // 1. XML válido y sin referencias rotas.
+        string srgs = GramaticaComandos.GenerarSRGS(cat);
+        total++;
+        try
+        {
+            XmlDocument doc = new XmlDocument();
+            doc.LoadXml(srgs);
+            XmlNamespaceManager ns = new XmlNamespaceManager(doc.NameTable);
+            ns.AddNamespace("g", "http://www.w3.org/2001/06/grammar");
+            bool referenciasOk = true;
+            foreach (XmlElement r in doc.SelectNodes("//g:ruleref", ns))
+            {
+                string destino = r.GetAttribute("uri").TrimStart('#');
+                if (doc.SelectSingleNode("//g:rule[@id='" + destino + "']", ns) == null)
+                {
+                    referenciasOk = false;
+                    fallos.AppendLine("  FALLA: la gramática referencia una regla que no existe: " + destino);
+                }
+            }
+            if (referenciasOk) ok++;
+        }
+        catch (XmlException ex) { fallos.AppendLine("  FALLA: la gramática no es XML válido: " + ex.Message); }
+
+        // 2. Cada forma de nombrar cada objeto → su id.
+        foreach (EntradaObjeto e in cat.entradas)
+        {
+            if (e == null || !e.TieneModelo) continue;
+            List<string> formas = new List<string> { e.etiqueta, e.id.Replace('_', ' ') };
+            if (e.sinonimos != null) formas.AddRange(e.sinonimos);
+            foreach (string f in formas)
+            {
+                if (string.IsNullOrWhiteSpace(f)) continue;
+                Caso("pon una " + f.ToLowerInvariant(), AccionComando.Colocar, e.id);
+                Caso(f.ToLowerInvariant(), AccionComando.Colocar, e.id);
+            }
+        }
+
+        // 3. Cada verbo de la gramática → su acción.
+        foreach (string v in GramaticaComandos.VerbosColocar) Caso(v + " una silla", AccionComando.Colocar, "silla");
+        foreach (string v in GramaticaComandos.VerbosBorrar)
+        {
+            Caso(v + " todo", AccionComando.EliminarTodo, "");
+            Caso(v + " el último", AccionComando.EliminarUltimo, "");
+            Caso(v + " la silla", AccionComando.EliminarUltimo, "");
+        }
+        foreach (string v in GramaticaComandos.VerbosGirar) Caso(v, AccionComando.Rotar, "");
+        foreach (string a in GramaticaComandos.Articulos) Caso("coloca " + a + " mesa", AccionComando.Colocar, "mesa");
+        Caso("quiero poner una cama por favor", AccionComando.Colocar, "cama");
+        Caso("puedes agregar una planta ahí", AccionComando.Colocar, "planta");
+        Caso("deshaz", AccionComando.EliminarUltimo, "");
+
+        string resumen = "[G2 Pruebas] Gramática de voz: " + ok + "/" + total + " frases correctas (" +
+                         GramaticaComandos.PalabrasObjetos(cat).Count + " palabras de objetos).";
+        if (ok == total) Debug.Log(resumen);
+        else Debug.LogError(resumen + "\n" + fallos);
+        Object.DestroyImmediate(cat);
     }
 
     private static CatalogoObjetos CatalogoTemporal()

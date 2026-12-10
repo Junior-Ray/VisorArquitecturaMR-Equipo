@@ -46,8 +46,11 @@ y con el mando en las gafas (botones del panel). Esta lista es para el equipo.
 
 ## Limitaciones conocidas
 - La consola de texto (Enter) solo existe en el Editor.
-- `DictationRecognizer` necesita Windows con «Reconocimiento de voz en línea» activado e internet.
-  Windows corta la escucha tras ~20 s de silencio (se avisa en el panel).
+- Voz en Windows: por defecto modo **Comandos** (`GrammarRecognizer` con `GramaticaComandos`,
+  reconocedor local es-ES, sin internet). Solo entiende frases de comando («pon una silla»).
+  El modo **Dictado** (`DictationRecognizer`, texto libre) queda como opción en el Inspector:
+  necesita «Reconocimiento de voz en línea» e internet, y en Windows 11 build 26300 arrancaba
+  pero no entregaba resultados.
 - Los objetos colocados están en la capa `Ignore Raycast`: bloquean el paso pero el visor no los
   usa como escalón (el usuario no se sube a una mesa) y el puntero del visor los atraviesa.
 - En Modo Maqueta no se coloca (el visor apaga los colliders del edificio); los objetos sí se ven.
