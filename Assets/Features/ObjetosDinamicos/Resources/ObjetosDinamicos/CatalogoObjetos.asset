@@ -19,12 +19,24 @@ MonoBehaviour:
     - asiento
     prefab: {fileID: 2934068967841215418, guid: 33d99cf4c07e0e34ca464bb08e243e73, type: 3}
     etiqueta: Silla
+    urlModelo: 
+    hashModelo: 
+    escalaModelo: 1
+    rotacionYModelo: 0
+    licencia: 
+    autor: 
   - id: mesa
     sinonimos:
     - mesas
     - escritorio
     prefab: {fileID: 4316653510983727041, guid: 59ffb175881fdd34dbd797e9ba22656f, type: 3}
     etiqueta: Mesa
+    urlModelo: 
+    hashModelo: 
+    escalaModelo: 1
+    rotacionYModelo: 0
+    licencia: 
+    autor: 
   - id: sofa
     sinonimos:
     - "sof\xE1s"
@@ -33,11 +45,23 @@ MonoBehaviour:
     - mueble
     prefab: {fileID: 7676281497384366420, guid: dffeef62f3972864f93a23331e49a3d2, type: 3}
     etiqueta: "Sof\xE1"
+    urlModelo: 
+    hashModelo: 
+    escalaModelo: 1
+    rotacionYModelo: 0
+    licencia: 
+    autor: 
   - id: cama
     sinonimos:
     - camas
     prefab: {fileID: 7921077672059997357, guid: c2345946a0aed0549b775c994a26c130, type: 3}
     etiqueta: Cama
+    urlModelo: 
+    hashModelo: 
+    escalaModelo: 1
+    rotacionYModelo: 0
+    licencia: 
+    autor: 
   - id: planta
     sinonimos:
     - plantas
@@ -45,6 +69,12 @@ MonoBehaviour:
     - "\xE1rbol"
     prefab: {fileID: 3014407607633077240, guid: 486817451f4e6f04eb4feebf283eb9fb, type: 3}
     etiqueta: Planta
+    urlModelo: 
+    hashModelo: 
+    escalaModelo: 1
+    rotacionYModelo: 0
+    licencia: 
+    autor: 
   - id: lampara
     sinonimos:
     - "l\xE1mpara"
@@ -52,6 +82,12 @@ MonoBehaviour:
     - luz
     prefab: {fileID: 4198965240203118204, guid: 5614a319587ae284c9059221b6756cb7, type: 3}
     etiqueta: "L\xE1mpara"
+    urlModelo: 
+    hashModelo: 
+    escalaModelo: 1
+    rotacionYModelo: 0
+    licencia: 
+    autor: 
   - id: banca
     sinonimos:
     - bancas
@@ -59,6 +95,12 @@ MonoBehaviour:
     - bancos
     prefab: {fileID: 7423677780817569127, guid: 9b51951d50aecb340b0b4a7bfa856ded, type: 3}
     etiqueta: Banca
+    urlModelo: 
+    hashModelo: 
+    escalaModelo: 1
+    rotacionYModelo: 0
+    licencia: 
+    autor: 
   - id: estante
     sinonimos:
     - estantes
@@ -66,3 +108,10 @@ MonoBehaviour:
     - repisa
     prefab: {fileID: 7123698476484946367, guid: 0c3e3a6fdd967154c978225d941e2d69, type: 3}
     etiqueta: Estante
+    urlModelo: 
+    hashModelo: 
+    escalaModelo: 1
+    rotacionYModelo: 0
+    licencia: 
+    autor: 
+  urlManifiesto: Assets/Features/ObjetosDinamicos/Remoto~/catalogo.json

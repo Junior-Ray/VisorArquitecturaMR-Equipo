@@ -109,10 +109,12 @@ public class PanelObjetos : MonoBehaviour
         // En Start (no en Awake) para que la voz ya se haya registrado en ObjetosDinamicos.
         ConstruirCanvas();
         IntentarPegarACamara();
+        if (ObjetosDinamicos.Instancia != null) ObjetosDinamicos.Instancia.OnCatalogoActualizado += Reconstruir;
     }
 
     void OnDestroy()
     {
+        if (ObjetosDinamicos.Instancia != null) ObjetosDinamicos.Instancia.OnCatalogoActualizado -= Reconstruir;
         if (rtCanvas != null) Destroy(rtCanvas.gameObject);
         if (materialUI != null) Destroy(materialUI);
         if (materialTexto != null) Destroy(materialTexto);
@@ -319,7 +321,7 @@ public class PanelObjetos : MonoBehaviour
         CatalogoObjetos cat = ObjetosDinamicos.Instancia != null ? ObjetosDinamicos.Instancia.Catalogo : null;
         if (cat == null) return lista;
         foreach (EntradaObjeto e in cat.entradas)
-            if (e != null && !string.IsNullOrEmpty(e.id) && e.prefab != null) lista.Add(e);
+            if (e != null && !string.IsNullOrEmpty(e.id) && e.TieneModelo) lista.Add(e);
         return lista;
     }
 
@@ -351,6 +353,25 @@ public class PanelObjetos : MonoBehaviour
     // ---------------------------------------------------------------------------------------------
     // Construcción
     // ---------------------------------------------------------------------------------------------
+
+    /// <summary>Vuelve a armar el panel (por ejemplo, cuando llegan objetos del catálogo remoto).</summary>
+    private void Reconstruir()
+    {
+        QuitarHover();
+        if (rtCanvas != null) Destroy(rtCanvas.gameObject);
+        rtCanvas = null;
+        canvas = null;
+        botonesPorCollider.Clear();
+        botonesObjeto.Clear();
+        botonVoz = null;
+        textoPagina = null;
+        textoRespuesta = null;
+        vozEscuchandoPrevio = false;
+        pegadoACamara = false;
+        visible = false;
+        ConstruirCanvas();
+        IntentarPegarACamara();
+    }
 
     private void ConstruirCanvas()
     {

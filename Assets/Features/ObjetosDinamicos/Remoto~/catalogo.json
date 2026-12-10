@@ -1,0 +1,81 @@
+{
+    "version": 1,
+    "objetos": [
+        {
+            "id": "velador",
+            "etiqueta": "Velador",
+            "sinonimos": [
+                "veladores",
+                "mesita",
+                "mesitas",
+                "buró"
+            ],
+            "url": "modelos/velador.glb",
+            "sha256": "ea00a48ccdd1f73f9ba0a74a174c2ee5d8d0f1c6661f468342df36eb6353c440",
+            "bytes": 4348,
+            "triangulos": 36,
+            "escala": 1.0,
+            "rotacionY": 0.0,
+            "licencia": "CC0",
+            "autor": "Grupo 2 (provisional)",
+            "fuente": "Unity: primitivas"
+        },
+        {
+            "id": "ropero",
+            "etiqueta": "Ropero",
+            "sinonimos": [
+                "roperos",
+                "armario",
+                "armarios",
+                "closet",
+                "clóset"
+            ],
+            "url": "modelos/ropero.glb",
+            "sha256": "9a4fbd533ff7b0e86e7b1ed7fef3401f476eb45c75ea2759aa23ca0fa2880cf5",
+            "bytes": 5068,
+            "triangulos": 48,
+            "escala": 1.0,
+            "rotacionY": 0.0,
+            "licencia": "CC0",
+            "autor": "Grupo 2 (provisional)",
+            "fuente": "Unity: primitivas"
+        },
+        {
+            "id": "televisor",
+            "etiqueta": "Televisor",
+            "sinonimos": [
+                "televisores",
+                "tele",
+                "tv",
+                "televisión"
+            ],
+            "url": "modelos/televisor.glb",
+            "sha256": "55088d45f3b285b9932a38d1573fe15e0980bcd0cdb620dd4e5578daf748e0aa",
+            "bytes": 4440,
+            "triangulos": 48,
+            "escala": 1.0,
+            "rotacionY": 0.0,
+            "licencia": "CC0",
+            "autor": "Grupo 2 (provisional)",
+            "fuente": "Unity: primitivas"
+        },
+        {
+            "id": "alfombra",
+            "etiqueta": "Alfombra",
+            "sinonimos": [
+                "alfombras",
+                "tapete",
+                "tapetes"
+            ],
+            "url": "modelos/alfombra.glb",
+            "sha256": "9d7a6061ce1190291579d46b4be4ab5d023a3173f120104a4a99a34dc247f472",
+            "bytes": 2968,
+            "triangulos": 24,
+            "escala": 1.0,
+            "rotacionY": 0.0,
+            "licencia": "CC0",
+            "autor": "Grupo 2 (provisional)",
+            "fuente": "Unity: primitivas"
+        }
+    ]
+}

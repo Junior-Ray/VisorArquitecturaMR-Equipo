@@ -119,7 +119,7 @@ public static class GeneradorCatalogoObjetos
     // ---------------------------------------------------------------------------------------------
 
     /// <summary>Crea una primitiva sin collider ni sombra proyectada. 'centro' y 'tamano' en metros.</summary>
-    private static void Pieza(Transform padre, string nombre, PrimitiveType tipo, Vector3 centro, Vector3 tamano,
+    internal static void Pieza(Transform padre, string nombre, PrimitiveType tipo, Vector3 centro, Vector3 tamano,
                               string material, float rotY = 0f)
     {
         GameObject go = GameObject.CreatePrimitive(tipo);
@@ -138,10 +138,10 @@ public static class GeneradorCatalogoObjetos
         mr.reflectionProbeUsage = ReflectionProbeUsage.Off;
     }
 
-    private static void Cubo(Transform p, string n, Vector3 c, Vector3 t, string m) => Pieza(p, n, PrimitiveType.Cube, c, t, m);
-    private static void Cilindro(Transform p, string n, Vector3 c, Vector3 t, string m) => Pieza(p, n, PrimitiveType.Cylinder, c, t, m);
+    internal static void Cubo(Transform p, string n, Vector3 c, Vector3 t, string m) => Pieza(p, n, PrimitiveType.Cube, c, t, m);
+    internal static void Cilindro(Transform p, string n, Vector3 c, Vector3 t, string m) => Pieza(p, n, PrimitiveType.Cylinder, c, t, m);
 
-    private static void CrearMateriales()
+    internal static void CrearMateriales()
     {
         materiales = new Dictionary<string, Material>();
         DefinirMaterial("Madera", new Color(0.62f, 0.44f, 0.27f));
@@ -181,7 +181,7 @@ public static class GeneradorCatalogoObjetos
         materiales[nombre] = m;
     }
 
-    private static void AsegurarCarpeta(string ruta)
+    internal static void AsegurarCarpeta(string ruta)
     {
         if (AssetDatabase.IsValidFolder(ruta)) return;
         int i = ruta.LastIndexOf('/');

@@ -6,7 +6,11 @@
 //   - ConsolaTexto (solo Editor): Enter abre una caja de texto.
 //   - Voz: cualquier componente que implemente IFuenteVoz y se registre con RegistrarFuenteVoz
 //     (hoy VozEditor en Windows; mañana voz en Quest) aparece como botón "Voz" en el panel.
+//   - Catálogo HÍBRIDO (CATALOGO_HIBRIDO.md): se trabaja sobre una COPIA del asset (no se ensucia en
+//     el Editor). Al iniciar se fusiona el manifiesto remoto (si hay urlManifiesto) y el panel se
+//     rearma con los objetos nuevos. Los objetos remotos se descargan la primera vez que se piden.
 // ------------------------------------------------------------------------------------------------
+using System;
 using UnityEngine;
 
 public class ObjetosDinamicos : MonoBehaviour
@@ -19,6 +23,10 @@ public class ObjetosDinamicos : MonoBehaviour
     private CatalogoObjetos catalogo;
     private ColocadorObjetos colocador;
     private PanelObjetos panel;
+    private CatalogoRemoto remoto;
+
+    /// <summary>Se dispara cuando el catálogo cambió (por ejemplo, llegó el manifiesto remoto).</summary>
+    public event Action OnCatalogoActualizado;
 
     /// <summary>Catálogo cargado de Resources (null si falta el asset).</summary>
     public CatalogoObjetos Catalogo => catalogo;
@@ -39,9 +47,15 @@ public class ObjetosDinamicos : MonoBehaviour
     {
         Instancia = this;
         colocador = gameObject.AddComponent<ColocadorObjetos>();
-        catalogo = Resources.Load<CatalogoObjetos>(CatalogoObjetos.RutaResources);
-        if (catalogo == null)
+        CatalogoObjetos asset = Resources.Load<CatalogoObjetos>(CatalogoObjetos.RutaResources);
+        if (asset == null)
             Debug.LogWarning("[G2 Objetos] Falta el asset Resources/" + CatalogoObjetos.RutaResources);
+        else
+        {
+            // Copia en memoria: el catálogo remoto se fusiona aquí sin modificar el asset del proyecto.
+            catalogo = Instantiate(asset);
+            remoto = new CatalogoRemoto(catalogo);
+        }
 
 #if UNITY_EDITOR
         gameObject.AddComponent<ConsolaTexto>();
@@ -54,9 +68,27 @@ public class ObjetosDinamicos : MonoBehaviour
         panel = gameObject.AddComponent<PanelObjetos>();
     }
 
+    async void Start()
+    {
+        if (remoto == null) return;
+        int cambios = await remoto.CargarManifiestoAsync();
+        if (this == null) return; // Se salió del Play mientras descargaba.
+        if (cambios < 0)
+        {
+            Debug.LogWarning("[G2 Remoto] Catálogo en línea no disponible: " + remoto.UltimoError);
+            return;
+        }
+        if (cambios == 0) return;
+        Debug.Log("[G2 Remoto] Catálogo en línea: " + cambios + " objetos nuevos o actualizados" +
+                  (remoto.ManifiestoDesdeCache ? " (copia guardada, sin conexión)." : "."));
+        OnCatalogoActualizado?.Invoke();
+    }
+
     void OnDestroy()
     {
         if (Instancia == this) Instancia = null;
+        if (remoto != null) remoto.Liberar();
+        if (catalogo != null) Destroy(catalogo);
     }
 
     /// <summary>La voz (u otra entrada) se anuncia aquí para que el panel muestre su botón.</summary>
@@ -65,20 +97,15 @@ public class ObjetosDinamicos : MonoBehaviour
     /// <summary>Única entrada para texto escrito, botones y voz.</summary>
     public void EjecutarTexto(string texto)
     {
-        VisorArquitecturaManager visor = VisorArquitecturaManager.Instancia;
-        if (visor == null) return;
-
-        if (visor.ModoActual == ModoVisor.SinModelo) { Responder("Primero carga un modelo."); return; }
-        if (visor.ModoActual == ModoVisor.Maqueta) { Responder("Sal del Modo Maqueta para colocar objetos."); return; }
+        if (!PuedeColocar()) return;
 
         Comando c = InterpreteComandos.Interpretar(texto, catalogo);
         switch (c.accion)
         {
             case AccionComando.Colocar:
                 EntradaObjeto e = catalogo != null ? catalogo.BuscarPorId(c.idObjeto) : null;
-                string nombre = e != null ? e.NombreVisible : c.idObjeto;
-                if (colocador.Colocar(e)) Responder("Se colocó: " + nombre);
-                else Responder("No se pudo colocar " + nombre + ". " + colocador.UltimoError);
+                if (e != null && e.prefab == null && e.EsRemota) DescargarYColocar(e);
+                else ColocarYResponder(e, c.idObjeto);
                 break;
             case AccionComando.EliminarUltimo:
                 if (colocador.Cantidad == 0) { Responder("No hay objetos para eliminar."); break; }
@@ -100,6 +127,34 @@ public class ObjetosDinamicos : MonoBehaviour
                 Responder(catalogo == null ? "Falta el catálogo de objetos." : "No entendí: \"" + texto + "\"");
                 break;
         }
+    }
+
+    private bool PuedeColocar()
+    {
+        VisorArquitecturaManager visor = VisorArquitecturaManager.Instancia;
+        if (visor == null) return false;
+        if (visor.ModoActual == ModoVisor.SinModelo) { Responder("Primero carga un modelo."); return false; }
+        if (visor.ModoActual == ModoVisor.Maqueta) { Responder("Sal del Modo Maqueta para colocar objetos."); return false; }
+        return true;
+    }
+
+    private void ColocarYResponder(EntradaObjeto e, string id)
+    {
+        string nombre = e != null ? e.NombreVisible : id;
+        if (!colocador.Colocar(e)) { Responder("No se pudo colocar " + nombre + ". " + colocador.UltimoError); return; }
+        string credito = e.Credito;
+        Responder("Se colocó: " + nombre + (credito.Length > 0 ? " (" + credito + ")" : ""));
+    }
+
+    /// <summary>Objeto que no viene en el build: se descarga (o se lee de la caché) y luego se coloca donde apunta el usuario.</summary>
+    private async void DescargarYColocar(EntradaObjeto e)
+    {
+        Responder("Descargando " + e.NombreVisible + "...");
+        bool ok = await remoto.PrepararAsync(e);
+        if (this == null) return;
+        if (!ok) { Responder("No se pudo descargar " + e.NombreVisible + ". " + remoto.ErrorDe(e)); return; }
+        // Mientras descargaba, el usuario pudo cambiar de modo o de modelo.
+        if (PuedeColocar()) ColocarYResponder(e, e.id);
     }
 
     /// <summary>Muestra el resultado en la barra de estado del visor y en el panel.</summary>

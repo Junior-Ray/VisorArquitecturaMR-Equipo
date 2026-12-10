@@ -8,6 +8,10 @@
 //
 // Para agregar un objeto basta con una entrada nueva en el asset: el panel crea su botón solo
 // y el intérprete lo reconoce por su id y sus sinónimos (no hay que tocar código).
+//
+// Catálogo HÍBRIDO (ver CATALOGO_HIBRIDO.md): una entrada puede no tener prefab y traer en su lugar
+// urlModelo (un .glb normalizado). Esas entradas llegan del manifiesto remoto (urlManifiesto) y se
+// descargan la primera vez que se piden (CatalogoRemoto). Las entradas locales tienen prioridad.
 // ------------------------------------------------------------------------------------------------
 using System.Collections.Generic;
 using System.Globalization;
@@ -28,6 +32,39 @@ public class EntradaObjeto
     [Tooltip("Texto para botones y mensajes, con tildes. Ej: Sofá. Si está vacío se usa el id.")]
     public string etiqueta;
 
+    [Header("Modelo remoto (solo si no hay prefab)")]
+    [Tooltip("URL del .glb normalizado (escala en metros, pivote en la base, frente +Z).")]
+    public string urlModelo;
+
+    [Tooltip("SHA-256 del .glb: si cambia, se vuelve a descargar. Vacío = no se verifica.")]
+    public string hashModelo;
+
+    [Tooltip("Corrección de escala al cargar el .glb (1 = sin cambio).")]
+    public float escalaModelo = 1f;
+
+    [Tooltip("Corrección de giro en Y al cargar el .glb (grados).")]
+    public float rotacionYModelo;
+
+    [Tooltip("Licencia del modelo (CC0, CC-BY 4.0...). CC-BY exige mostrar el autor.")]
+    public string licencia;
+    public string autor;
+
+    /// <summary>true si no viene en el build y hay que descargarla.</summary>
+    public bool EsRemota => prefab == null && !string.IsNullOrEmpty(urlModelo);
+
+    /// <summary>true si se puede colocar (prefab local o .glb remoto).</summary>
+    public bool TieneModelo => prefab != null || EsRemota;
+
+    /// <summary>Crédito para mostrar si la licencia lo exige ("Autor · CC-BY 4.0"), o vacío.</summary>
+    public string Credito
+    {
+        get
+        {
+            if (string.IsNullOrEmpty(licencia) || licencia.ToUpperInvariant().Contains("CC0")) return "";
+            return string.IsNullOrEmpty(autor) ? licencia : autor + " · " + licencia;
+        }
+    }
+
     /// <summary>Etiqueta visible; si no hay, el id con la primera letra en mayúscula.</summary>
     public string NombreVisible
     {
@@ -46,6 +83,12 @@ public class CatalogoObjetos : ScriptableObject
     public const string RutaResources = "ObjetosDinamicos/CatalogoObjetos";
 
     public List<EntradaObjeto> entradas = new List<EntradaObjeto>();
+
+    [Header("Catálogo remoto (opcional)")]
+    [Tooltip("URL del manifiesto JSON (https://.../catalogo.json). Vacío = solo el catálogo local.\n" +
+             "En el Editor también vale una ruta relativa al proyecto, por ejemplo:\n" +
+             "Assets/Features/ObjetosDinamicos/Remoto~/catalogo.json")]
+    public string urlManifiesto;
 
     // Índice palabra normalizada → entrada. Se arma la primera vez que se busca.
     private Dictionary<string, EntradaObjeto> indice;
@@ -108,6 +151,55 @@ public class CatalogoObjetos : ScriptableObject
         string p = Normalizar(palabra);
         // El primero gana: si dos entradas comparten sinónimo, se queda la que aparece antes.
         if (p.Length > 0 && !indice.ContainsKey(p)) indice.Add(p, e);
+    }
+
+    /// <summary>
+    /// Suma al catálogo los objetos del manifiesto remoto. Las entradas locales con prefab tienen
+    /// prioridad (solo se les agregan sinónimos). Devuelve cuántas entradas se agregaron o cambiaron.
+    /// </summary>
+    public int Fusionar(ManifiestoCatalogo manifiesto, System.Func<string, string> resolverUrl)
+    {
+        if (manifiesto == null || manifiesto.objetos == null) return 0;
+        int cambios = 0;
+        foreach (ModeloRemoto m in manifiesto.objetos)
+        {
+            if (m == null || string.IsNullOrEmpty(m.id) || string.IsNullOrEmpty(m.url)) continue;
+            string id = Normalizar(m.id);
+            string url = resolverUrl != null ? resolverUrl(m.url) : m.url;
+
+            EntradaObjeto e = BuscarPorId(id);
+            if (e == null)
+            {
+                e = new EntradaObjeto { id = id };
+                entradas.Add(e);
+                cambios++;
+            }
+            else if (e.prefab == null && (e.urlModelo != url || e.hashModelo != m.sha256))
+            {
+                cambios++;
+            }
+
+            if (string.IsNullOrEmpty(e.etiqueta)) e.etiqueta = m.etiqueta;
+            e.sinonimos = UnirSinonimos(e.sinonimos, m.sinonimos);
+            if (e.prefab != null) continue; // Local primero: no se reemplaza un prefab del build.
+
+            e.urlModelo = url;
+            e.hashModelo = m.sha256;
+            e.escalaModelo = m.escala > 0f ? m.escala : 1f;
+            e.rotacionYModelo = m.rotacionY;
+            e.licencia = m.licencia;
+            e.autor = m.autor;
+        }
+        InvalidarIndice();
+        return cambios;
+    }
+
+    private static string[] UnirSinonimos(string[] a, string[] b)
+    {
+        List<string> lista = new List<string>();
+        if (a != null) foreach (string s in a) if (!string.IsNullOrEmpty(s) && !lista.Contains(s)) lista.Add(s);
+        if (b != null) foreach (string s in b) if (!string.IsNullOrEmpty(s) && !lista.Contains(s)) lista.Add(s);
+        return lista.ToArray();
     }
 
     /// <summary>Obliga a rearmar el índice (llamar después de cambiar 'entradas' por código).</summary>

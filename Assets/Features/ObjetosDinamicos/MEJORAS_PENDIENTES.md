@@ -4,6 +4,8 @@ Versión actual: funciona de punta a punta en el Editor (botones, texto con Ente
 y con el mando en las gafas (botones del panel). Esta lista es para el equipo.
 
 ## Objetos y catálogo (Integrante 1)
+- [x] Catálogo híbrido (local + remoto con caché): ver **`CATALOGO_HIBRIDO.md`** para el detalle,
+      cómo agregar modelos con `Remoto~/herramientas/normalizar.mjs` y dónde publicar.
 - [ ] Reemplazar los prefabs provisionales (primitivas) por modelos CC0, por ejemplo Kenney Furniture Kit.
       Basta con cambiar el campo `prefab` de la entrada en `Resources/ObjetosDinamicos/CatalogoObjetos.asset`.
       Reglas: pivote en la base, frente hacia +Z, ~1 500 triángulos máx., un `BoxCollider` en la raíz.
