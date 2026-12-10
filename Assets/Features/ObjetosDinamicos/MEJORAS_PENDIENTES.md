@@ -59,4 +59,4 @@ y con el mando en las gafas (botones del panel). Esta lista es para el equipo.
 - El panel sincroniza la física (`Physics.SyncTransforms`) cada frame mientras está visible, para que
   sus botones sigan a la cámara sin retraso. Si se nota en el perfilador, hacer el clic por
   intersección rayo-plano en lugar de colliders.
-- Si dos entradas del catálogo comparten un sinónimo, gana la que aparece primero.
+- El id y la etiqueta de un objeto ganan sobre los sinónimos de otro; entre dos sinónimos iguales, gana la entrada que aparece primero.

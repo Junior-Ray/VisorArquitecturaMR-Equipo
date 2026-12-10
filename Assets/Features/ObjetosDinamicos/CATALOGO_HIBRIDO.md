@@ -174,6 +174,24 @@ La herramienta:
 
 Después: probar en el Editor (sección 6), hacer commit de `Remoto~/` y push.
 
+### Búsqueda automática en Poly Pizza: `buscar.mjs`
+
+Lee `lista_objetos.csv`, busca cada objeto en Poly Pizza, lo descarga, lo normaliza y lo agrega al
+catálogo. Necesita una clave gratuita (<https://poly.pizza/settings/api>) en la variable
+`POLYPIZZA_KEY`; **no se guarda en el repositorio**.
+
+```powershell
+cd "Assets/Features/ObjetosDinamicos/Remoto~/herramientas"
+$env:POLYPIZZA_KEY = "tu_clave"
+node buscar.mjs lista_objetos.csv --previsualizar   # ver candidatos
+node buscar.mjs lista_objetos.csv                   # agregar
+```
+
+- `busqueda` va en inglés y `altura` (o `largo`) es la medida real en metros.
+- Para elegir otro candidato, copiar su ID en la columna `modelo` y correr con `--reemplazar --solo <id>`.
+- Solo CC0 por defecto; `--permitir-ccby` admite CC-BY (la app muestra el crédito).
+- Probado con un servidor simulado; **falta probarlo con una clave real**.
+
 **Objetos hechos en Unity:** el menú **Visor → Grupo 2 → Generar catálogo remoto de ejemplo**
 arma objetos con primitivas y los exporta con `Editor/EscritorGLB.cs`: una malla con una
 sub-malla por material, que pasa el validador oficial de Khronos sin errores. Hoy genera 12

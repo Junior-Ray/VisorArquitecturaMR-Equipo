@@ -201,12 +201,16 @@ public class CatalogoObjetos : ScriptableObject
     private void ConstruirIndice()
     {
         indice = new Dictionary<string, EntradaObjeto>();
+        // Primero los nombres propios: así un sinónimo ajeno no tapa a un objeto ("árbol" de la planta).
         foreach (EntradaObjeto e in entradas)
         {
             if (e == null || string.IsNullOrEmpty(e.id)) continue;
             Agregar(e.id, e);
             Agregar(e.etiqueta, e);
-            if (e.sinonimos == null) continue;
+        }
+        foreach (EntradaObjeto e in entradas)
+        {
+            if (e == null || string.IsNullOrEmpty(e.id) || e.sinonimos == null) continue;
             foreach (string s in e.sinonimos) Agregar(s, e);
         }
     }
