@@ -122,8 +122,8 @@
             "sha256": "ea00a48ccdd1f73f9ba0a74a174c2ee5d8d0f1c6661f468342df36eb6353c440",
             "bytes": 4348,
             "triangulos": 36,
-            "escala": 1.0,
-            "rotacionY": 0.0,
+            "escala": 1,
+            "rotacionY": 0,
             "licencia": "CC0",
             "autor": "Grupo 2 (provisional)",
             "fuente": "Unity: primitivas"
@@ -146,8 +146,8 @@
             "sha256": "9a4fbd533ff7b0e86e7b1ed7fef3401f476eb45c75ea2759aa23ca0fa2880cf5",
             "bytes": 5068,
             "triangulos": 48,
-            "escala": 1.0,
-            "rotacionY": 0.0,
+            "escala": 1,
+            "rotacionY": 0,
             "licencia": "CC0",
             "autor": "Grupo 2 (provisional)",
             "fuente": "Unity: primitivas"
@@ -169,8 +169,8 @@
             "sha256": "55088d45f3b285b9932a38d1573fe15e0980bcd0cdb620dd4e5578daf748e0aa",
             "bytes": 4440,
             "triangulos": 48,
-            "escala": 1.0,
-            "rotacionY": 0.0,
+            "escala": 1,
+            "rotacionY": 0,
             "licencia": "CC0",
             "autor": "Grupo 2 (provisional)",
             "fuente": "Unity: primitivas"
@@ -190,8 +190,8 @@
             "sha256": "9d7a6061ce1190291579d46b4be4ab5d023a3173f120104a4a99a34dc247f472",
             "bytes": 2968,
             "triangulos": 24,
-            "escala": 1.0,
-            "rotacionY": 0.0,
+            "escala": 1,
+            "rotacionY": 0,
             "licencia": "CC0",
             "autor": "Grupo 2 (provisional)",
             "fuente": "Unity: primitivas"
@@ -211,8 +211,8 @@
             "sha256": "248d7791937d42a7e5ef99b5bb0ab1485c80073b91f092b1f4bf8c71361e2112",
             "bytes": 7220,
             "triangulos": 84,
-            "escala": 1.0,
-            "rotacionY": 0.0,
+            "escala": 1,
+            "rotacionY": 0,
             "licencia": "CC0",
             "autor": "Grupo 2 (provisional)",
             "fuente": "Unity: primitivas"
@@ -230,8 +230,8 @@
             "sha256": "44fca3e12762fa527724ab33904d903291ce51e16758e7b502649d507bf3e858",
             "bytes": 6504,
             "triangulos": 72,
-            "escala": 1.0,
-            "rotacionY": 0.0,
+            "escala": 1,
+            "rotacionY": 0,
             "licencia": "CC0",
             "autor": "Grupo 2 (provisional)",
             "fuente": "Unity: primitivas"
@@ -257,8 +257,8 @@
             "sha256": "297a0ab69d4c4990a285a03382d183b1cfd22f20648b9c4ad6236b4e6dbb7200",
             "bytes": 4448,
             "triangulos": 48,
-            "escala": 1.0,
-            "rotacionY": 0.0,
+            "escala": 1,
+            "rotacionY": 0,
             "licencia": "CC0",
             "autor": "Grupo 2 (provisional)",
             "fuente": "Unity: primitivas"
@@ -281,8 +281,8 @@
             "sha256": "f27478e21b429ab1a3e7291273b99a914da4bdfaac071057b494f1598a3cfde3",
             "bytes": 15996,
             "triangulos": 356,
-            "escala": 1.0,
-            "rotacionY": 0.0,
+            "escala": 1,
+            "rotacionY": 0,
             "licencia": "CC0",
             "autor": "Grupo 2 (provisional)",
             "fuente": "Unity: primitivas"
@@ -302,8 +302,8 @@
             "sha256": "c89a1f394e075dcb1a53d8db92c95905b53681c9029c1e7f5c49775b3dbb6a2a",
             "bytes": 10816,
             "triangulos": 240,
-            "escala": 1.0,
-            "rotacionY": 0.0,
+            "escala": 1,
+            "rotacionY": 0,
             "licencia": "CC0",
             "autor": "Grupo 2 (provisional)",
             "fuente": "Unity: primitivas"
@@ -326,8 +326,8 @@
             "sha256": "9800a56f1539714870f3a3b0ac53242384fcdd06cadc5ace8c1a4c2054b53e1c",
             "bytes": 9144,
             "triangulos": 184,
-            "escala": 1.0,
-            "rotacionY": 0.0,
+            "escala": 1,
+            "rotacionY": 0,
             "licencia": "CC0",
             "autor": "Grupo 2 (provisional)",
             "fuente": "Unity: primitivas"
@@ -347,8 +347,8 @@
             "sha256": "a3fa825f7580f596d45d556869eb1c1b7c01e0fca55ec421a2ab516295d0127b",
             "bytes": 4440,
             "triangulos": 48,
-            "escala": 1.0,
-            "rotacionY": 0.0,
+            "escala": 1,
+            "rotacionY": 0,
             "licencia": "CC0",
             "autor": "Grupo 2 (provisional)",
             "fuente": "Unity: primitivas"
@@ -366,11 +366,459 @@
             "sha256": "c9cee899b546de87697cc08661eca767aa176f67d158f927a6c6b85076d939a4",
             "bytes": 3728,
             "triangulos": 36,
-            "escala": 1.0,
-            "rotacionY": 0.0,
+            "escala": 1,
+            "rotacionY": 0,
             "licencia": "CC0",
             "autor": "Grupo 2 (provisional)",
             "fuente": "Unity: primitivas"
+        },
+        {
+            "id": "piano",
+            "etiqueta": "Piano",
+            "categoria": "sala",
+            "sinonimos": [
+                "pianos"
+            ],
+            "url": "modelos/piano.glb",
+            "sha256": "865da41b980c5f9e5e6923f6a9188a7f9d5db83de1d19e4d9afa6a1bd0469850",
+            "bytes": 100456,
+            "triangulos": 1822,
+            "escala": 1,
+            "rotacionY": 0,
+            "licencia": "CC-BY 3.0",
+            "autor": "jeremy",
+            "fuente": "https://poly.pizza/m/7U-93vxPOER"
+        },
+        {
+            "id": "acuario",
+            "etiqueta": "Acuario",
+            "categoria": "decoracion",
+            "sinonimos": [
+                "acuarios",
+                "pecera",
+                "peceras"
+            ],
+            "url": "modelos/acuario.glb",
+            "sha256": "85e71969ed5afe3b4b1f6b9df08075d984a798ae97ad686afa5502cd1d36091a",
+            "bytes": 40768,
+            "triangulos": 746,
+            "escala": 1,
+            "rotacionY": 0,
+            "licencia": "CC-BY 3.0",
+            "autor": "J-Toastie",
+            "fuente": "https://poly.pizza/m/FLnlsLbY2s"
+        },
+        {
+            "id": "guitarra",
+            "etiqueta": "Guitarra",
+            "categoria": "decoracion",
+            "sinonimos": [
+                "guitarras"
+            ],
+            "url": "modelos/guitarra.glb",
+            "sha256": "1f24a52a65f6294d2e68a3ed1dfd8115154544b61d824798095eedbd5648838f",
+            "bytes": 101604,
+            "triangulos": 1500,
+            "escala": 1,
+            "rotacionY": 0,
+            "licencia": "CC0",
+            "autor": "Quaternius",
+            "fuente": "https://poly.pizza/m/5Fp8gpomrb"
+        },
+        {
+            "id": "microondas",
+            "etiqueta": "Microondas",
+            "categoria": "cocina",
+            "sinonimos": [
+                "horno microondas"
+            ],
+            "url": "modelos/microondas.glb",
+            "sha256": "9ff515a3b0c860f567213a8f190be7cddff9399b23959ffbe7e0c86f412f50d1",
+            "bytes": 10956,
+            "triangulos": 256,
+            "escala": 1,
+            "rotacionY": 0,
+            "licencia": "CC0",
+            "autor": "Kenney",
+            "fuente": "https://poly.pizza/m/vUsvf2HGDv"
+        },
+        {
+            "id": "bicicleta",
+            "etiqueta": "Bicicleta",
+            "categoria": "exterior",
+            "sinonimos": [
+                "bicicletas",
+                "bici",
+                "bicis"
+            ],
+            "url": "modelos/bicicleta.glb",
+            "sha256": "f345580e4318926035cb81f9e1b05eaf814cac6231e987cffb7ecf203aad7397",
+            "bytes": 851784,
+            "triangulos": 1709,
+            "escala": 1,
+            "rotacionY": 0,
+            "licencia": "CC-BY 3.0",
+            "autor": "Poly by Google",
+            "fuente": "https://poly.pizza/m/19VoUuA2pcN"
+        },
+        {
+            "id": "ventilador",
+            "etiqueta": "Ventilador",
+            "categoria": "sala",
+            "sinonimos": [
+                "ventiladores"
+            ],
+            "url": "modelos/ventilador.glb",
+            "sha256": "b88ccd6895741c123250b8a7335a7a4753321825b74e09788ad046431904ba8e",
+            "bytes": 210772,
+            "triangulos": 1855,
+            "escala": 1,
+            "rotacionY": 0,
+            "licencia": "CC-BY 3.0",
+            "autor": "Neko",
+            "fuente": "https://poly.pizza/m/QrJbW8duc6"
+        },
+        {
+            "id": "laptop",
+            "etiqueta": "Laptop",
+            "categoria": "oficina",
+            "sinonimos": [
+                "laptops",
+                "portatil",
+                "computadora",
+                "computadoras"
+            ],
+            "url": "modelos/laptop.glb",
+            "sha256": "11304db51781a7d57184c081be4e845a61dcd1f72fb4a7db079743fdd2d4e7c3",
+            "bytes": 5528,
+            "triangulos": 136,
+            "escala": 1,
+            "rotacionY": 0,
+            "licencia": "CC0",
+            "autor": "Kenney",
+            "fuente": "https://poly.pizza/m/GnbwSUiVty"
+        },
+        {
+            "id": "libros",
+            "etiqueta": "Libros",
+            "categoria": "decoracion",
+            "sinonimos": [
+                "libro"
+            ],
+            "url": "modelos/libros.glb",
+            "sha256": "37f2de58eff40e43d1fa99d1ed71b04893de5a44a08ebee767d5eb7929a25f57",
+            "bytes": 31164,
+            "triangulos": 360,
+            "escala": 1,
+            "rotacionY": 0,
+            "licencia": "CC0",
+            "autor": "CreativeTrio",
+            "fuente": "https://poly.pizza/m/dxt7dETAy9"
+        },
+        {
+            "id": "reloj",
+            "etiqueta": "Reloj de pie",
+            "categoria": "decoracion",
+            "sinonimos": [
+                "reloj",
+                "relojes"
+            ],
+            "url": "modelos/reloj.glb",
+            "sha256": "04347c75720ff2072a031e45e95323f4101a857f50e93a40e974038f26c65eb8",
+            "bytes": 49792,
+            "triangulos": 547,
+            "escala": 1,
+            "rotacionY": 0,
+            "licencia": "CC0",
+            "autor": "CreativeTrio",
+            "fuente": "https://poly.pizza/m/09YKIkFZnA"
+        },
+        {
+            "id": "chimenea",
+            "etiqueta": "Chimenea",
+            "categoria": "sala",
+            "sinonimos": [
+                "chimeneas"
+            ],
+            "url": "modelos/chimenea.glb",
+            "sha256": "747718cf5bcbff1feb4c74c03136a47d1ec4c2ea1348d1fc51bf0323a9510622",
+            "bytes": 17496,
+            "triangulos": 360,
+            "escala": 1,
+            "rotacionY": 0,
+            "licencia": "CC0",
+            "autor": "Quaternius",
+            "fuente": "https://poly.pizza/m/nzxZYIOCIr"
+        },
+        {
+            "id": "lavadora",
+            "etiqueta": "Lavadora",
+            "categoria": "bano",
+            "sinonimos": [
+                "lavadoras"
+            ],
+            "url": "modelos/lavadora.glb",
+            "sha256": "ff2003316dab4a86f2ab897268fabbe47c583de156a73df0892599c0dc1df6e9",
+            "bytes": 36136,
+            "triangulos": 892,
+            "escala": 1,
+            "rotacionY": 0,
+            "licencia": "CC0",
+            "autor": "Kenney",
+            "fuente": "https://poly.pizza/m/C7HZypH3D6"
+        },
+        {
+            "id": "tina",
+            "etiqueta": "Tina",
+            "categoria": "bano",
+            "sinonimos": [
+                "tinas",
+                "bañera",
+                "bañeras"
+            ],
+            "url": "modelos/tina.glb",
+            "sha256": "2424d8d6da8056a7a63f2d0b439f1e8952b112c6b0724aa8d062f72cc0ac0fa4",
+            "bytes": 41580,
+            "triangulos": 474,
+            "escala": 1,
+            "rotacionY": 0,
+            "licencia": "CC0",
+            "autor": "CreativeTrio",
+            "fuente": "https://poly.pizza/m/2MbbdwbTjt"
+        },
+        {
+            "id": "ducha",
+            "etiqueta": "Ducha",
+            "categoria": "bano",
+            "sinonimos": [
+                "duchas",
+                "regadera"
+            ],
+            "url": "modelos/ducha.glb",
+            "sha256": "f2c4a8b7ccb0824b8b9a30e3b97e3b2fe3098d093040904c882a7f6e30c39c01",
+            "bytes": 48676,
+            "triangulos": 1232,
+            "escala": 1,
+            "rotacionY": 0,
+            "licencia": "CC0",
+            "autor": "Kenney",
+            "fuente": "https://poly.pizza/m/eleYtAGZuA"
+        },
+        {
+            "id": "basurero",
+            "etiqueta": "Basurero",
+            "categoria": "cocina",
+            "sinonimos": [
+                "basureros",
+                "tacho",
+                "papelera"
+            ],
+            "url": "modelos/basurero.glb",
+            "sha256": "363e0b37006c24a13758611686cf6eb17665e10afa3876d74a12a7b051d1705a",
+            "bytes": 11304,
+            "triangulos": 260,
+            "escala": 1,
+            "rotacionY": 0,
+            "licencia": "CC0",
+            "autor": "Quaternius",
+            "fuente": "https://poly.pizza/m/i7HDuYDLkx"
+        },
+        {
+            "id": "arbol",
+            "etiqueta": "Árbol",
+            "categoria": "exterior",
+            "sinonimos": [
+                "arboles"
+            ],
+            "url": "modelos/arbol.glb",
+            "sha256": "36c44b08c9522bbd15acc328eadf56f26e6d64642ac5114fca28343bec160524",
+            "bytes": 30800,
+            "triangulos": 420,
+            "escala": 1,
+            "rotacionY": 0,
+            "licencia": "CC-BY 3.0",
+            "autor": "ParfaitUwU",
+            "fuente": "https://poly.pizza/m/MSuchZNT2G"
+        },
+        {
+            "id": "carro",
+            "etiqueta": "Carro",
+            "categoria": "exterior",
+            "sinonimos": [
+                "carros",
+                "auto",
+                "autos",
+                "coche",
+                "coches"
+            ],
+            "url": "modelos/carro.glb",
+            "sha256": "88e2917e996205062729c8c8997a6e562bf52e3c8ac61a3345dc1b97d45cf084",
+            "bytes": 31800,
+            "triangulos": 1500,
+            "escala": 1,
+            "rotacionY": 0,
+            "licencia": "CC-BY 3.0",
+            "autor": "Poly by Google",
+            "fuente": "https://poly.pizza/m/75h3mi6uHuC"
+        },
+        {
+            "id": "perro",
+            "etiqueta": "Perro",
+            "categoria": "exterior",
+            "sinonimos": [
+                "perros"
+            ],
+            "url": "modelos/perro.glb",
+            "sha256": "3a5cd134319b403b47d7831fcad2cd3113ee576dbd5246653c91c0fa82a5b2ba",
+            "bytes": 634664,
+            "triangulos": 1936,
+            "escala": 1,
+            "rotacionY": 0,
+            "licencia": "CC0",
+            "autor": "Quaternius",
+            "fuente": "https://poly.pizza/m/y4wdQpg767"
+        },
+        {
+            "id": "gato",
+            "etiqueta": "Gato",
+            "categoria": "decoracion",
+            "sinonimos": [
+                "gatos"
+            ],
+            "url": "modelos/gato.glb",
+            "sha256": "69c8eab18d8bf7536f68b897720b743432b97b3f047896e81b1da42ab801d6bb",
+            "bytes": 43012,
+            "triangulos": 594,
+            "escala": 1,
+            "rotacionY": 0,
+            "licencia": "CC-BY 3.0",
+            "autor": "Poly by Google",
+            "fuente": "https://poly.pizza/m/6dM1J6f6pm9"
+        },
+        {
+            "id": "parrilla",
+            "etiqueta": "Parrilla",
+            "categoria": "exterior",
+            "sinonimos": [
+                "parrillas",
+                "asador"
+            ],
+            "url": "modelos/parrilla.glb",
+            "sha256": "4993a24a904fcb106414368a5e4d755909fbe62dd34c7a17e6199db807131743",
+            "bytes": 57172,
+            "triangulos": 655,
+            "escala": 1,
+            "rotacionY": 0,
+            "licencia": "CC0",
+            "autor": "CreativeTrio",
+            "fuente": "https://poly.pizza/m/ZZyQvAYY5L"
+        },
+        {
+            "id": "sombrilla",
+            "etiqueta": "Sombrilla",
+            "categoria": "exterior",
+            "sinonimos": [
+                "sombrillas",
+                "parasol"
+            ],
+            "url": "modelos/sombrilla.glb",
+            "sha256": "8bdf4d5ee6b3b1f5ff56083a642a694ca2ab203095279196e84d0f7bf5908dfb",
+            "bytes": 8408,
+            "triangulos": 196,
+            "escala": 1,
+            "rotacionY": 0,
+            "licencia": "CC-BY 3.0",
+            "autor": "Poly by Google",
+            "fuente": "https://poly.pizza/m/2Wm3kiZWh_R"
+        },
+        {
+            "id": "bateria",
+            "etiqueta": "Batería",
+            "categoria": "sala",
+            "sinonimos": [
+                "baterias",
+                "tambores"
+            ],
+            "url": "modelos/bateria.glb",
+            "sha256": "66f995cdd9544a343bd59db00ec11e1b492b90410c033b10708b02cd9fee7b3c",
+            "bytes": 279388,
+            "triangulos": 5302,
+            "escala": 1,
+            "rotacionY": 0,
+            "licencia": "CC-BY 3.0",
+            "autor": "J-Toastie",
+            "fuente": "https://poly.pizza/m/4l5jRtpTec"
+        },
+        {
+            "id": "jarron",
+            "etiqueta": "Jarrón",
+            "categoria": "decoracion",
+            "sinonimos": [
+                "jarrones",
+                "florero",
+                "floreros"
+            ],
+            "url": "modelos/jarron.glb",
+            "sha256": "c03e32305086e45821a9063a329e6c359927062ef23507e7eef3727953b6de78",
+            "bytes": 24176,
+            "triangulos": 420,
+            "escala": 1,
+            "rotacionY": 0,
+            "licencia": "CC-BY 3.0",
+            "autor": "Jarlan Perez",
+            "fuente": "https://poly.pizza/m/52xZtzRG244"
+        },
+        {
+            "id": "extintor",
+            "etiqueta": "Extintor",
+            "categoria": "otros",
+            "sinonimos": [
+                "extintores",
+                "extinguidor"
+            ],
+            "url": "modelos/extintor.glb",
+            "sha256": "ff6cca8e3febdf8b49ea03f9f7bd01154e3404a38ccdf4cc33a3a2c0fb42314d",
+            "bytes": 50488,
+            "triangulos": 692,
+            "escala": 1,
+            "rotacionY": 0,
+            "licencia": "CC-BY 3.0",
+            "autor": "dook",
+            "fuente": "https://poly.pizza/m/LtrzDvRya9"
+        },
+        {
+            "id": "radio",
+            "etiqueta": "Radio",
+            "categoria": "sala",
+            "sinonimos": [
+                "radios"
+            ],
+            "url": "modelos/radio.glb",
+            "sha256": "9d7ebe655328e84b8e1218c3cbfe34be4baff6e2586e201158176b47c59b38b3",
+            "bytes": 19884,
+            "triangulos": 864,
+            "escala": 1,
+            "rotacionY": 0,
+            "licencia": "CC0",
+            "autor": "Kenney",
+            "fuente": "https://poly.pizza/m/ShNRjTDU3i"
+        },
+        {
+            "id": "caja",
+            "etiqueta": "Caja",
+            "categoria": "otros",
+            "sinonimos": [
+                "cajas"
+            ],
+            "url": "modelos/caja.glb",
+            "sha256": "2cfedc22d2d1578a823466e9a9cb1c89104af07dffa24e70bef4a2f6cc151272",
+            "bytes": 8340,
+            "triangulos": 124,
+            "escala": 1,
+            "rotacionY": 0,
+            "licencia": "CC0",
+            "autor": "Kenney",
+            "fuente": "https://poly.pizza/m/HvjissDrdr"
         }
     ]
 }

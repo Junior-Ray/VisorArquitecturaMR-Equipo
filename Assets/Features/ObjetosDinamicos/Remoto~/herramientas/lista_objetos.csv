@@ -1,0 +1,28 @@
+# Objetos a buscar en Poly Pizza: node buscar.mjs lista_objetos.csv --previsualizar
+# busqueda en inglés; altura/largo = medida real en metros; modelo = ID elegido (opcional).
+id,etiqueta,categoria,busqueda,altura,largo,rotar,sinonimos,modelo
+piano,Piano,sala,piano,1.2,,0,pianos,7U-93vxPOER
+bicicleta,Bicicleta,exterior,bicycle,1.05,,0,bicicletas|bici|bicis,19VoUuA2pcN
+acuario,Acuario,decoracion,aquarium,0.5,,0,acuarios|pecera|peceras,FLnlsLbY2s
+guitarra,Guitarra,decoracion,guitar,1.0,,0,guitarras,5Fp8gpomrb
+microondas,Microondas,cocina,microwave,0.3,,0,horno microondas,vUsvf2HGDv
+ventilador,Ventilador,sala,standing fan,1.3,,0,ventiladores,QrJbW8duc6
+laptop,Laptop,oficina,laptop,0.25,,0,laptops|portatil|computadora|computadoras,GnbwSUiVty
+libros,Libros,decoracion,books,0.25,,0,libro,dxt7dETAy9
+reloj,Reloj de pie,decoracion,grandfather clock,2.0,,0,reloj|relojes,09YKIkFZnA
+chimenea,Chimenea,sala,fireplace,1.2,,0,chimeneas,nzxZYIOCIr
+lavadora,Lavadora,bano,washing machine,0.85,,0,lavadoras,C7HZypH3D6
+tina,Tina,bano,bathtub,0.6,,0,tinas|bañera|bañeras,2MbbdwbTjt
+ducha,Ducha,bano,shower,2.0,,0,duchas|regadera,eleYtAGZuA
+basurero,Basurero,cocina,trash can,0.7,,0,basureros|tacho|papelera,i7HDuYDLkx
+arbol,Árbol,exterior,tree,3.0,,0,arboles,MSuchZNT2G
+carro,Carro,exterior,car,1.5,,0,carros|auto|autos|coche|coches,75h3mi6uHuC
+perro,Perro,exterior,dog,0.6,,0,perros,y4wdQpg767
+gato,Gato,decoracion,cat,0.35,,0,gatos,6dM1J6f6pm9
+parrilla,Parrilla,exterior,barbecue grill,1.0,,0,parrillas|asador,ZZyQvAYY5L
+sombrilla,Sombrilla,exterior,umbrella parasol,2.2,,0,sombrillas|parasol,2Wm3kiZWh_R
+bateria,Batería,sala,drum set,1.2,,0,baterias|tambores,4l5jRtpTec
+jarron,Jarrón,decoracion,vase,0.4,,0,jarrones|florero|floreros,52xZtzRG244
+extintor,Extintor,otros,fire extinguisher,0.6,,0,extintores|extinguidor,LtrzDvRya9
+radio,Radio,sala,radio,0.25,,0,radios,ShNRjTDU3i
+caja,Caja,otros,cardboard box,0.4,,0,cajas,HvjissDrdr
