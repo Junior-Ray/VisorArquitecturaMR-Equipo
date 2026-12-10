@@ -31,7 +31,7 @@ public class PersonasMaqueta : MonoBehaviour
 
     // Puntos válidos del modelo actual, en coordenadas LOCALES del contenedor (escala 1:1).
     private readonly List<PuntoPersona> candidatosLocales = new List<PuntoPersona>();
-    private float pasoRejilla;
+    private float areaPiso;
     private int semillaActual;
 
     // Si el modelo llega estando en Maqueta (colliders apagados), la búsqueda espera a salir de ella.
@@ -94,7 +94,7 @@ public class PersonasMaqueta : MonoBehaviour
 
         Stopwatch reloj = Stopwatch.StartNew();
         List<PuntoPersona> candidatos = BuscadorPuntosPersonas.BuscarCandidatos(
-            visor.LimitesModelo, visor.NivelesEdificio, contenedor, out pasoRejilla);
+            visor.LimitesModelo, visor.NivelesEdificio, contenedor, out _, out areaPiso);
 
         // Locales al contenedor: siguen siendo válidos aunque luego se escale/gire/mueva la maqueta.
         foreach (PuntoPersona p in candidatos)
@@ -112,7 +112,7 @@ public class PersonasMaqueta : MonoBehaviour
         DestruirPersonas();
 
         // La elección trabaja a escala 1:1 (coordenadas locales); luego se pasa a mundo para Generar().
-        List<PuntoPersona> elegidos = BuscadorPuntosPersonas.Elegir(candidatosLocales, pasoRejilla, maximoPersonas, semillaActual);
+        List<PuntoPersona> elegidos = BuscadorPuntosPersonas.Elegir(candidatosLocales, areaPiso, maximoPersonas, semillaActual);
         for (int i = 0; i < elegidos.Count; i++)
         {
             PuntoPersona p = elegidos[i];

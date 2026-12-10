@@ -14,7 +14,11 @@
 //     (ObjetosAgregados); así también se descarta el suelo de seguridad invisible del visor,
 //   - la superficie es casi horizontal (normal.y > 0.7),
 //   - está a menos de 0.3 m de alguna losa (NivelesEdificio[i].y − 0.12): descarta techos y escaleras,
+//     O es la superficie más baja de su columna y está a menos de 1 m de la base del modelo
+//     (planta baja real, por si el visor tomó un escalón o un mueble como nivel),
 //   - cabe una persona (cápsula libre de colliders).
+// La densidad se calcula con el área de piso (aunque esté ocupada por muebles o pegada a muros),
+// no solo con el área libre.
 // ------------------------------------------------------------------------------------------------
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -34,6 +38,8 @@ public static class BuscadorPuntosPersonas
     public static float SeparacionMinima = 1.2f;
     /// <summary>Tolerancia vertical respecto a la losa (m).</summary>
     public static float ToleranciaLosa = 0.3f;
+    /// <summary>Altura máxima sobre la base del modelo para aceptar la superficie más baja como planta baja (m).</summary>
+    public static float AlturaMaximaPlantaBaja = 1.0f;
 
     /// <summary>NivelesEdificio guarda cada piso ~0.12 m por encima de la losa.</summary>
     private const float AlturaNivelSobreLosa = 0.12f;
@@ -60,16 +66,17 @@ public static class BuscadorPuntosPersonas
     /// <summary>Igual que Buscar(), pero con el contenedor explícito (útil en pruebas).</summary>
     public static List<PuntoPersona> Buscar(Bounds limites, IReadOnlyList<Vector3> niveles, int maximo, int semilla, Transform contenedor)
     {
-        List<PuntoPersona> candidatos = BuscarCandidatos(limites, niveles, contenedor, out float paso);
-        return Elegir(candidatos, paso, maximo, semilla);
+        List<PuntoPersona> candidatos = BuscarCandidatos(limites, niveles, contenedor, out _, out float areaPiso);
+        return Elegir(candidatos, areaPiso, maximo, semilla);
     }
 
     /// <summary>
     /// Fase 1: todos los puntos válidos (coordenadas de mundo). 'paso' es el lado de la celda de la
-    /// rejilla usada: cada candidato representa paso² m² de piso.
+    /// rejilla usada; 'areaPiso' son los m² de piso encontrados (libres u ocupados), para la densidad.
     /// </summary>
-    public static List<PuntoPersona> BuscarCandidatos(Bounds limites, IReadOnlyList<Vector3> niveles, Transform contenedor, out float paso)
+    public static List<PuntoPersona> BuscarCandidatos(Bounds limites, IReadOnlyList<Vector3> niveles, Transform contenedor, out float paso, out float areaPiso)
     {
+        int celdasPiso = 0;
         Stopwatch reloj = Stopwatch.StartNew();
         var candidatos = new List<PuntoPersona>();
 
@@ -82,6 +89,7 @@ public static class BuscadorPuntosPersonas
         Transform objetosAgregados = contenedor != null ? contenedor.Find(NombreObjetosAgregados) : null;
         bool hayNiveles = niveles != null && niveles.Count > 0;
         float yOrigen = limites.max.y + 1f;
+        float yMaxPlantaBaja = limites.min.y + AlturaMaximaPlantaBaja;
         float distancia = limites.size.y + 2f;
 
         Physics.SyncTransforms();
@@ -91,27 +99,35 @@ public static class BuscadorPuntosPersonas
             for (int iz = 0; iz < nz; iz++)
             {
                 Vector3 origen = new Vector3(limites.min.x + (ix + 0.5f) * paso, yOrigen, limites.min.z + (iz + 0.5f) * paso);
-                int n = Physics.RaycastNonAlloc(origen, Vector3.down, bufferRayos, distancia, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+                int n = LanzarRayoSucesivo(origen, distancia);
                 if (n == 0) continue;
                 OrdenarPorAltura(bufferRayos, n); // de abajo hacia arriba: orden determinista
 
+                bool esLaMasBaja = true;
                 for (int k = 0; k < n; k++)
                 {
                     RaycastHit hit = bufferRayos[k];
                     if (hit.normal.y <= 0.7f) continue;
                     if (!EsDelEdificio(hit.collider.transform, contenedor, objetosAgregados)) continue;
+                    bool plantaBajaReal = esLaMasBaja && hit.point.y <= yMaxPlantaBaja;
+                    esLaMasBaja = false;
 
                     int piso;
                     if (hayNiveles)
                     {
                         piso = PisoCercano(hit.point.y, niveles);
+                        if (piso < 0 && plantaBajaReal) piso = 0;
                         if (piso < 0) continue;
                     }
                     else
                     {
-                        piso = 0; // sin niveles: solo la superficie válida más baja
+                        // Sin niveles: solo la superficie válida más baja, y solo si está cerca de la base
+                        // (un alero en voladizo también es "la más baja" de su columna).
+                        if (!plantaBajaReal) break;
+                        piso = 0;
                     }
 
+                    celdasPiso++;
                     if (!HayEspacioLibre(hit.point)) { if (!hayNiveles) break; continue; }
 
                     candidatos.Add(new PuntoPersona { posicion = hit.point, piso = piso });
@@ -120,23 +136,23 @@ public static class BuscadorPuntosPersonas
             }
         }
 
+        areaPiso = celdasPiso * paso * paso;
         reloj.Stop();
-        Debug.Log($"[G1 Personas] Búsqueda: {nx * nz} rayos (paso {paso:0.00} m), {candidatos.Count} puntos válidos, {reloj.Elapsed.TotalMilliseconds:0.0} ms.");
+        Debug.Log($"[G1 Personas] Búsqueda: {nx * nz} rayos (paso {paso:0.00} m), {areaPiso:0} m² de piso, {candidatos.Count} puntos válidos, {reloj.Elapsed.TotalMilliseconds:0.0} ms.");
         return candidatos;
     }
 
     /// <summary>
-    /// Fase 2: elige hasta 'maximo' puntos (y 1 cada AreaPorPersona m²), repartidos por turnos entre
-    /// pisos y separados al menos SeparacionMinima. Determinista para la misma semilla.
+    /// Fase 2: elige hasta 'maximo' puntos (y 1 cada AreaPorPersona m² de 'areaPiso'), repartidos por
+    /// turnos entre pisos y separados al menos SeparacionMinima. Determinista para la misma semilla.
     /// Los puntos deben estar a escala 1:1 (mundo al cargar, o locales del contenedor).
     /// </summary>
-    public static List<PuntoPersona> Elegir(List<PuntoPersona> candidatos, float paso, int maximo, int semilla)
+    public static List<PuntoPersona> Elegir(List<PuntoPersona> candidatos, float areaPiso, int maximo, int semilla)
     {
         var elegidos = new List<PuntoPersona>();
         if (candidatos == null || candidatos.Count == 0 || maximo <= 0) return elegidos;
 
-        float areaValida = candidatos.Count * paso * paso;
-        int cupo = Mathf.Min(maximo, Mathf.Max(1, Mathf.FloorToInt(areaValida / AreaPorPersona)));
+        int cupo = Mathf.Min(maximo, Mathf.Max(1, Mathf.FloorToInt(areaPiso / AreaPorPersona)));
 
         // Mezcla de Fisher-Yates con System.Random (no depende del estado de UnityEngine.Random).
         var mezcla = new List<PuntoPersona>(candidatos);
@@ -183,6 +199,25 @@ public static class BuscadorPuntosPersonas
     // =============================================================================================
     // Auxiliares
     // =============================================================================================
+
+    /// <summary>
+    /// Todas las superficies bajo 'origen', aunque varias sean del MISMO collider. RaycastAll devuelve
+    /// un solo impacto por collider: con un .glb unido en una sola malla solo vería el techo. Aquí se
+    /// relanza el rayo 1 cm por debajo de cada impacto (las caras inferiores no cuentan: son caras traseras).
+    /// </summary>
+    private static int LanzarRayoSucesivo(Vector3 origen, float distancia)
+    {
+        int n = 0;
+        while (n < bufferRayos.Length && distancia > 0f &&
+               Physics.Raycast(origen, Vector3.down, out RaycastHit hit, distancia, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+        {
+            bufferRayos[n++] = hit;
+            float avance = hit.distance + 0.01f;
+            origen += Vector3.down * avance;
+            distancia -= avance;
+        }
+        return n;
+    }
 
     private static bool EsDelEdificio(Transform t, Transform contenedor, Transform objetosAgregados)
     {

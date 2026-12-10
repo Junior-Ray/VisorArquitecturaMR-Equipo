@@ -5,7 +5,9 @@
 //
 // Arma con primitivas, en una escena temporal, un edificio de prueba de 2 pisos:
 //   losas con la cara superior en 0 m y 3 m, cubierta en 6 m, un muro interior en cada piso,
-//   un mueble del Grupo 2 (bajo ObjetosAgregados) y un "suelo de seguridad" fuera del contenedor.
+//   un mueble del Grupo 2 (bajo ObjetosAgregados), un alero en voladizo (cubierta sin nada debajo)
+//   y un "suelo de seguridad" fuera del contenedor.
+// Además prueba el mismo edificio unido en una sola malla (un solo collider).
 // Llama a Buscar() y escribe PASA / FALLA por cada chequeo. Al final borra todo lo que creó.
 // ------------------------------------------------------------------------------------------------
 using System.Collections.Generic;
@@ -52,6 +54,7 @@ public static class PruebasBuscador
         try
         {
             ProbarEdificio();
+            ProbarMallaUnica();
         }
         finally
         {
@@ -74,6 +77,8 @@ public static class PruebasBuscador
         Caja(contenedor, "Losa_PB", new Vector3(0f, -0.1f, 0f), new Vector3(AnchoX, 0.2f, FondoZ));
         Caja(contenedor, "Losa_P1", new Vector3(0f, 2.9f, 0f), new Vector3(AnchoX, 0.2f, FondoZ));
         Caja(contenedor, "Cubierta", new Vector3(0f, 5.9f, 0f), new Vector3(AnchoX, 0.2f, FondoZ));
+        // Alero de 3 m en voladizo (x de 6 a 9) sin nada debajo: es la superficie más baja de su columna, pero está alta.
+        Caja(contenedor, "Alero", new Vector3(AnchoX * 0.5f + 1.5f, 5.9f, 0f), new Vector3(3f, 0.2f, FondoZ));
         // Muro interior (en ambos pisos, de losa a losa).
         Caja(contenedor, "Muro_PB", new Vector3(MuroX, 1.4f, 0f), new Vector3(MuroGrosor, 2.8f, FondoZ));
         Caja(contenedor, "Muro_P1", new Vector3(MuroX, 4.4f, 0f), new Vector3(MuroGrosor, 2.8f, FondoZ));
@@ -88,17 +93,19 @@ public static class PruebasBuscador
 
         Physics.SyncTransforms();
 
-        Bounds limites = new Bounds(Origen + new Vector3(0f, 2.9f, 0f), new Vector3(AnchoX, 6.2f, FondoZ));
+        // X de -6 a 9 (incluye el alero); la rejilla sigue empezando en x = -6.
+        Bounds limites = new Bounds(Origen + new Vector3(1.5f, 2.9f, 0f), new Vector3(AnchoX + 3f, 6.2f, FondoZ));
         var niveles = new List<Vector3> { Origen + new Vector3(0f, 0.12f, 0f), Origen + new Vector3(0f, 3.12f, 0f) };
 
         // ---- Búsqueda ----
         List<PuntoPersona> puntos = BuscadorPuntosPersonas.Buscar(limites, niveles, 30, 12345, contenedor);
-        int en0 = 0, en1 = 0, sobreCubierta = 0, enMuro = 0, enMueble = 0, fueraDeLosa = 0, pisoMal = 0;
+        int en0 = 0, en1 = 0, sobreCubierta = 0, enMuro = 0, enMueble = 0, fueraDeLosa = 0, pisoMal = 0, enAlero = 0;
         foreach (PuntoPersona p in puntos)
         {
             Vector3 l = p.posicion - Origen;
             if (p.piso == 0) en0++; else if (p.piso == 1) en1++;
             if (l.y > 4f) sobreCubierta++;
+            if (l.x > AnchoX * 0.5f) enAlero++;
             if (Mathf.Abs(l.x - MuroX) < MuroGrosor * 0.5f + 0.35f - 0.001f) enMuro++;
             // Distancia en planta desde el punto hasta la huella del mueble (1.6 × 1.6 m centrado en 3, 2).
             float dx = Mathf.Max(Mathf.Abs(l.x - 3f) - 0.8f, 0f), dz = Mathf.Max(Mathf.Abs(l.z - 2f) - 0.8f, 0f);
@@ -110,6 +117,7 @@ public static class PruebasBuscador
 
         Chequear("Hay puntos en ambos pisos", en0 > 0 && en1 > 0, $"piso 0: {en0}, piso 1: {en1}");
         Chequear("Ninguno sobre la cubierta", sobreCubierta == 0, $"{sobreCubierta} sobre la cubierta");
+        Chequear("Ninguno sobre el alero en voladizo", enAlero == 0, $"{enAlero} en el alero");
         Chequear("Ninguno dentro ni pegado al muro", enMuro == 0, $"{enMuro} a menos de 0.45 m del eje del muro");
         Chequear("Ninguno sobre ni dentro del mueble del Grupo 2", enMueble == 0, $"{enMueble} en el mueble");
         Chequear("Todos apoyados en una losa (ni el suelo de seguridad ni flotando)", fueraDeLosa == 0, $"{fueraDeLosa} fuera de las losas");
@@ -117,9 +125,10 @@ public static class PruebasBuscador
         Chequear("Separación mínima de 1.2 m", SeparacionMinima(puntos) >= BuscadorPuntosPersonas.SeparacionMinima - 0.001f,
             $"mínima {SeparacionMinima(puntos):0.00} m");
 
-        // Densidad: 2 pisos de ~120 m² → como mucho 1 cada 15 m².
+        // Densidad: 2 pisos de 120 m² → 1 cada 15 m². La rejilla sobrestima un poco el área en los bordes
+        // (celdas de 1.5 m que asoman fuera de la losa), por eso se admite un 15 % de margen.
         float areaTotal = 2f * AnchoX * FondoZ;
-        Chequear("Densidad de 1 persona cada ~15 m² o menos", puntos.Count <= Mathf.CeilToInt(areaTotal / BuscadorPuntosPersonas.AreaPorPersona),
+        Chequear("Densidad de 1 persona cada ~15 m² o menos", puntos.Count <= Mathf.CeilToInt(areaTotal * 1.15f / BuscadorPuntosPersonas.AreaPorPersona),
             $"{puntos.Count} personas en {areaTotal} m²");
 
         // ---- Máximo y determinismo ----
@@ -131,6 +140,14 @@ public static class PruebasBuscador
 
         List<PuntoPersona> otraSemilla = BuscadorPuntosPersonas.Buscar(limites, niveles, 30, 999, contenedor);
         Chequear("Otra semilla = otra distribución", !Iguales(puntos, otraSemilla), "las listas son iguales");
+
+        // ---- Nivel mal detectado por el visor (como un escalón a 1.51 m): la planta baja real se acepta igual ----
+        var nivelMalo = new List<Vector3> { Origen + new Vector3(0f, 1.63f, 0f) };
+        List<PuntoPersona> conNivelMalo = BuscadorPuntosPersonas.Buscar(limites, nivelMalo, 30, 12345, contenedor);
+        int enPB = 0, otros = 0;
+        foreach (PuntoPersona p in conNivelMalo) { if (Mathf.Abs(p.posicion.y - Origen.y) < 0.01f) enPB++; else otros++; }
+        Chequear("Nivel del visor mal detectado: igual hay personas en la planta baja real", enPB > 0 && otros == 0,
+            $"{enPB} en planta baja, {otros} en otras alturas");
 
         // ---- Sin niveles: solo la superficie más baja ----
         List<PuntoPersona> sinNiveles = BuscadorPuntosPersonas.Buscar(limites, new List<Vector3>(), 30, 12345, contenedor);
@@ -207,6 +224,57 @@ public static class PruebasBuscador
         contenedor.localScale = Vector3.one;
         contenedor.rotation = Quaternion.identity;
         contenedor.position = posOriginal;
+    }
+
+    /// <summary>
+    /// Edificio de 2 pisos unido en UNA sola malla con un solo MeshCollider (muy común en .glb exportados).
+    /// RaycastAll solo daría un impacto por collider (la cubierta): el buscador debe ver también las losas.
+    /// </summary>
+    private static void ProbarMallaUnica()
+    {
+        Vector3 origen = Origen + new Vector3(100f, 0f, 0f);
+        var piezas = new List<GameObject>();
+        void Pieza(Vector3 pos, Vector3 tam)
+        {
+            GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.transform.position = origen + pos;
+            go.transform.localScale = tam;
+            piezas.Add(go);
+        }
+        Pieza(new Vector3(0f, -0.1f, 0f), new Vector3(AnchoX, 0.2f, FondoZ));
+        Pieza(new Vector3(0f, 2.9f, 0f), new Vector3(AnchoX, 0.2f, FondoZ));
+        Pieza(new Vector3(0f, 5.9f, 0f), new Vector3(AnchoX, 0.2f, FondoZ));
+
+        var combinar = new CombineInstance[piezas.Count];
+        for (int i = 0; i < piezas.Count; i++)
+        {
+            combinar[i].mesh = piezas[i].GetComponent<MeshFilter>().sharedMesh;
+            combinar[i].transform = Matrix4x4.TRS(piezas[i].transform.position - origen, Quaternion.identity, piezas[i].transform.localScale);
+        }
+        var malla = new Mesh();
+        malla.CombineMeshes(combinar, true, true);
+        foreach (GameObject go in piezas) Object.DestroyImmediate(go);
+
+        Transform contenedor = new GameObject("Contenedor_MallaUnica").transform;
+        contenedor.position = origen;
+        contenedor.gameObject.AddComponent<MeshFilter>().sharedMesh = malla;
+        contenedor.gameObject.AddComponent<MeshCollider>().sharedMesh = malla;
+        Physics.SyncTransforms();
+
+        Bounds limites = new Bounds(origen + new Vector3(0f, 2.9f, 0f), new Vector3(AnchoX, 6.2f, FondoZ));
+        var niveles = new List<Vector3> { origen + new Vector3(0f, 0.12f, 0f), origen + new Vector3(0f, 3.12f, 0f) };
+        List<PuntoPersona> puntos = BuscadorPuntosPersonas.Buscar(limites, niveles, 30, 12345, contenedor);
+        int en0 = 0, en1 = 0, otros = 0;
+        foreach (PuntoPersona p in puntos)
+        {
+            float y = p.posicion.y - origen.y;
+            if (Mathf.Abs(y) < 0.01f) en0++; else if (Mathf.Abs(y - 3f) < 0.01f) en1++; else otros++;
+        }
+        Chequear("Edificio en una sola malla: hay personas en ambas losas y no en la cubierta", en0 > 0 && en1 > 0 && otros == 0,
+            $"losa 0: {en0}, losa 3 m: {en1}, otras alturas: {otros}");
+
+        Object.DestroyImmediate(contenedor.gameObject);
+        Object.DestroyImmediate(malla);
     }
 
     // =============================================================================================
