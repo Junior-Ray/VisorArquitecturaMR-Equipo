@@ -466,7 +466,7 @@ public class PanelObjetos : MonoBehaviour
         tmp.alignment = alineacion;
         tmp.color = Color.white;
         tmp.textWrappingMode = TextWrappingModes.Normal;
-        tmp.overflowMode = TextOverflowModes.Ellipsis;
+        tmp.overflowMode = TextOverflowModes.Truncate; // LiberationSans no tiene el carácter de elipsis.
         AplicarMaterial(tmp);
         return tmp;
     }

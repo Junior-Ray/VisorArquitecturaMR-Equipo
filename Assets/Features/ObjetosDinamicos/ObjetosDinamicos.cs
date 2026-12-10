@@ -111,7 +111,7 @@ public class ObjetosDinamicos : MonoBehaviour
         MostrarEnPanel(mensaje);
     }
 
-    /// <summary>Solo en la línea de respuesta del panel (para "Escuchando…" y textos parciales).</summary>
+    /// <summary>Solo en la línea de respuesta del panel (para "Escuchando..." y textos parciales).</summary>
     public void MostrarEnPanel(string mensaje)
     {
         if (panel != null) panel.MostrarRespuesta(mensaje);

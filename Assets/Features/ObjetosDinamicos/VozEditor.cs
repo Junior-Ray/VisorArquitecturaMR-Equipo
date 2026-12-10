@@ -6,7 +6,7 @@
 // Funcionamiento:
 //   - ObjetosDinamicos lo agrega en Windows; se registra como IFuenteVoz y el panel muestra "Voz".
 //   - Tecla K o botón Voz: empieza/detiene la escucha. Mientras escucha, el panel muestra
-//     "Escuchando…" y las hipótesis parciales.
+//     "Escuchando..." y las hipótesis parciales.
 //   - Cada frase reconocida va a ObjetosDinamicos.Instancia.EjecutarTexto(frase). Sigue escuchando
 //     hasta que se pulse otra vez, o hasta que Windows corte por silencio.
 //   - El reconocedor se libera al detenerse, al terminar con error y en OnDestroy.
@@ -27,6 +27,12 @@ public class VozEditor : MonoBehaviour, IFuenteVoz
     private DictationRecognizer dictado;
     private bool escuchando;
     private bool liberarPendiente;
+    private bool oyoAlgo;
+    private bool avisoSinAudio;
+    private float inicioEscucha;
+
+    [Tooltip("Si en estos segundos no llega ninguna hipótesis, el panel avisa que no llega audio.")]
+    public float segundosSinAudio = 8f;
 
     public bool Disponible => true;
     public bool Escuchando => escuchando;
@@ -42,6 +48,13 @@ public class VozEditor : MonoBehaviour, IFuenteVoz
         if (liberarPendiente) { liberarPendiente = false; Liberar(); }
 
         if (Keyboard.current != null && Keyboard.current.kKey.wasPressedThisFrame) Alternar();
+
+        // Escucha activa pero sin ninguna hipótesis: casi siempre es el micrófono (dispositivo o nivel).
+        if (escuchando && !oyoAlgo && !avisoSinAudio && Time.unscaledTime - inicioEscucha > segundosSinAudio)
+        {
+            avisoSinAudio = true;
+            Responder("No llega tu voz. Revisa Windows → Sonido → Entrada: micrófono correcto y nivel alto.");
+        }
     }
 
     void OnDestroy() { Liberar(); }
@@ -69,7 +82,10 @@ public class VozEditor : MonoBehaviour, IFuenteVoz
             dictado.DictationError += AlFallar;
             dictado.Start();
             escuchando = true;
-            Responder("Escuchando… di, por ejemplo, «colocar silla».");
+            oyoAlgo = false;
+            avisoSinAudio = false;
+            inicioEscucha = Time.unscaledTime;
+            Responder("Escuchando... di, por ejemplo, «colocar silla».");
         }
         catch (System.Exception ex)
         {
@@ -88,11 +104,13 @@ public class VozEditor : MonoBehaviour, IFuenteVoz
 
     private void AlEscucharParcial(string texto)
     {
-        if (ObjetosDinamicos.Instancia != null) ObjetosDinamicos.Instancia.MostrarEnPanel("Escuchando… " + texto);
+        oyoAlgo = true;
+        if (ObjetosDinamicos.Instancia != null) ObjetosDinamicos.Instancia.MostrarEnPanel("Escuchando... " + texto);
     }
 
     private void AlReconocer(string texto, ConfidenceLevel confianza)
     {
+        oyoAlgo = true;
         Debug.Log("[G2 Voz] Reconocido (" + confianza + "): " + texto);
         if (ObjetosDinamicos.Instancia != null) ObjetosDinamicos.Instancia.EjecutarTexto(texto);
     }
