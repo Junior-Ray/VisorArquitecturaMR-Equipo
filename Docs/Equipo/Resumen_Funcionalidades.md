@@ -230,4 +230,4 @@ La cámara del mapa usa baja resolución (256 × 256), sin sombras, para no afec
 - Un objeto por pedido; borrar y girar afectan solo al último.
 - No se pueden mover objetos ni guardar la distribución.
 - La voz funciona en Windows, no en las gafas.
-- La descarga en las gafas requiere publicar el catálogo y cambiar `urlManifiesto`.
+- La descarga usa el catálogo publicado en la rama `develop`; hay que recompilar la app y probarla en las gafas.

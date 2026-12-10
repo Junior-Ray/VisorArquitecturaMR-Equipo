@@ -226,4 +226,4 @@ MonoBehaviour:
     etiqueta: Otros
     sinonimos: []
     orden: 99
-  urlManifiesto: Assets/Features/ObjetosDinamicos/Remoto~/catalogo.json
+  urlManifiesto: https://raw.githubusercontent.com/Junior-Ray/VisorArquitecturaMR-Equipo/develop/Assets/Features/ObjetosDinamicos/Remoto~/catalogo.json

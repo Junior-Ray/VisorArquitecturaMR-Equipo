@@ -141,8 +141,8 @@ Total: 45 objetos. Los modelos CC-BY exigen dar crédito; la app muestra el auto
 
 **Por hacer antes de usarlo en las gafas**
 
-- `urlManifiesto` apunta hoy a una ruta local del proyecto. Hay que cambiarlo a la dirección
-  publicada en GitHub (ver `CATALOGO_HIBRIDO.md`, sección 5) y subir la carpeta `Remoto~`.
+- `urlManifiesto` ya apunta al catálogo publicado en GitHub (rama `develop`). Los cambios al catálogo
+  se ven al subirlos a esa rama; en las gafas falta recompilar la app.
 
 **Limitaciones**
 
