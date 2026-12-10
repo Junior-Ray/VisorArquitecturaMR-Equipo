@@ -1,0 +1,19 @@
+{
+  "name": "g2-normalizar-modelos",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Normaliza modelos .glb externos para el catálogo remoto del Grupo 2 (escala, pivote, frente +Z, triángulos).",
+  "type": "module",
+  "scripts": {
+    "normalizar": "node normalizar.mjs"
+  },
+  "dependencies": {
+    "@gltf-transform/core": "4.1.1",
+    "@gltf-transform/extensions": "4.1.1",
+    "@gltf-transform/functions": "4.1.1",
+    "meshoptimizer": "0.22.0"
+  },
+  "optionalDependencies": {
+    "sharp": "0.33.5"
+  }
+}
