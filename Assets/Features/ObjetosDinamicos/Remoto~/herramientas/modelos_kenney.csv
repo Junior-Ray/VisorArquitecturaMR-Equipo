@@ -1,0 +1,37 @@
+# PLANTILLA para el Furniture Kit de Kenney (CC0): https://kenney.nl/assets/furniture-kit
+# 1. Descargar y descomprimir el kit.
+# 2. node lote.mjs modelos_kenney.csv --carpeta "<kit>/Models/GLTF format" --licencia CC0 --autor Kenney --fuente "Kenney Furniture Kit"
+# 3. Revisar en Unity: si un objeto sale de espaldas, poner 180 (o 90 / -90) en "rotar" y volver a correr con --solo <id>.
+# Los nombres de archivo son los del kit; si alguno cambió, el lote lo avisa y lo salta.
+# altura = alto REAL en metros · largo = lado horizontal mayor (para objetos planos) · sinónimos separados por |
+#
+# Para REEMPLAZAR un provisional (silla, mesa, sofa, cama, planta, lampara, banca, estante) usen su mismo id
+# y quiten el prefab de esa entrada en CatalogoObjetos.asset (si tiene prefab, el local tiene prioridad).
+archivo,id,etiqueta,categoria,altura,largo,rotar,sinonimos
+tableCoffee.glb,mesa_centro,Mesa de centro,sala,0.45,,0,mesa de centro|mesita de centro|mesa de sala|mesas de centro
+loungeChair.glb,butaca,Butaca,sala,0.85,,0,butacas|poltrona|poltronas|sillón individual
+loungeSofaCorner.glb,sofa_esquinero,Sofá esquinero,sala,0.85,,0,sofá esquinero|sofá en ele|seccional
+cabinetTelevision.glb,mueble_tv,Mueble de TV,sala,0.55,,0,mueble de tv|mueble de televisor|rack|racks
+speaker.glb,parlante,Parlante,sala,1.0,,0,parlantes|altavoz|altavoces|bocina|bocinas
+tableRound.glb,mesa_redonda,Mesa redonda,comedor,0.75,,0,mesa redonda|mesas redondas
+chairCushion.glb,silla_acolchada,Silla acolchada,comedor,0.9,,0,silla acolchada|silla con cojín
+bedSingle.glb,cama_simple,Cama de una plaza,dormitorio,0.9,,0,cama simple|cama individual|cama de una plaza
+bedBunk.glb,camarote,Camarote,dormitorio,1.7,,0,camarotes|litera|literas
+coatRackStanding.glb,perchero,Perchero,dormitorio,1.8,,0,percheros|colgador|colgadores
+kitchenBar.glb,barra_cocina,Barra de cocina,cocina,0.9,,0,barra|barras|isla de cocina|barra de cocina
+kitchenCabinet.glb,mueble_cocina,Mueble de cocina,cocina,0.9,,0,mueble de cocina|alacena|alacenas|gabinete|gabinetes
+kitchenSink.glb,lavaplatos,Lavaplatos,cocina,0.9,,0,fregadero|fregaderos|lavadero|lavaderos
+stoolBar.glb,taburete_alto,Taburete alto,cocina,0.75,,0,taburete alto|banco alto|banqueta alta
+washer.glb,lavadora,Lavadora,cocina,0.85,,0,lavadoras|lavarropas
+dryer.glb,secadora,Secadora,cocina,0.85,,0,secadoras
+bathtub.glb,tina,Tina,bano,0.6,,0,tinas|bañera|bañeras|tina de baño
+shower.glb,ducha,Ducha,bano,2.1,,0,duchas|regadera|regaderas
+chairDesk.glb,silla_oficina,Silla de oficina,oficina,1.0,,0,silla de oficina|silla giratoria|sillas de oficina
+deskCorner.glb,escritorio_esquinero,Escritorio esquinero,oficina,0.75,,0,escritorio esquinero|escritorio en ele
+bookcaseClosedDoors.glb,armario_oficina,Armario de oficina,oficina,1.8,,0,armario de oficina|archivador|archivadores
+lampRoundTable.glb,lampara_mesa,Lámpara de mesa,iluminacion,0.5,,0,lámpara de mesa|lamparita de mesa|lámpara de noche
+lampRoundFloor.glb,lampara_pie,Lámpara de pie,iluminacion,1.6,,0,lámpara de pie|lámpara redonda
+plantSmall1.glb,planta_pequena,Planta pequeña,decoracion,0.35,,0,planta pequeña|plantita|plantitas|suculenta|suculentas
+rugRound.glb,alfombra_redonda,Alfombra redonda,decoracion,,1.8,0,alfombra redonda|tapete redondo
+trashcan.glb,tacho,Tacho de basura,otros,0.6,,0,tachos|basurero|basureros|papelera|papeleras|tacho de basura
+cardboardBoxClosed.glb,caja,Caja,otros,0.4,,0,cajas|caja de cartón
