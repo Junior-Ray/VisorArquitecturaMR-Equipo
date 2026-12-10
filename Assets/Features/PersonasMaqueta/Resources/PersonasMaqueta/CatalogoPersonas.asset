@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4084a3d3031b47ee8f390087ae7d7441, type: 3}
+  m_Name: CatalogoPersonas
+  m_EditorClassIdentifier: Assembly-CSharp::CatalogoPersonas
+  prefabs:
+  - {fileID: 4475684397437883397, guid: cda660ca3f241e149aa08a184b5dba82, type: 3}
+  - {fileID: 6429589857683901659, guid: f702e11dedcd4d240a0728e9187c2b15, type: 3}
+  - {fileID: 5288188482684128131, guid: 3bf9e963900fbfb4ca36c5aef31e41e9, type: 3}
+  - {fileID: 1620179031295759611, guid: 4fc642518be12e845a1b37c65c71f642, type: 3}
+  - {fileID: 2872744484421928660, guid: 0705affff04819647b07a9fefaf7ca9f, type: 3}
