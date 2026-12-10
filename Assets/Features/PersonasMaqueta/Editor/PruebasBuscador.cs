@@ -138,8 +138,75 @@ public static class PruebasBuscador
         foreach (PuntoPersona p in sinNiveles) if (Mathf.Abs(p.posicion.y - Origen.y) > 0.01f) soloPB = false;
         Chequear("Sin niveles: solo la superficie más baja", soloPB, $"{sinNiveles.Count} puntos, alguno fuera de planta baja");
 
+        ProbarGenerador(contenedor, puntos);
+
         Object.DestroyImmediate(contenedor.gameObject);
         Object.DestroyImmediate(suelo);
+    }
+
+    /// <summary>Chequeos de GeneradorPersonas.Generar() con los prefabs del catálogo.</summary>
+    private static void ProbarGenerador(Transform contenedor, List<PuntoPersona> puntos)
+    {
+        CatalogoPersonas catalogo = Resources.Load<CatalogoPersonas>(CatalogoPersonas.RutaResources);
+        if (catalogo == null || catalogo.prefabs == null || catalogo.prefabs.Length == 0)
+        {
+            Chequear("Existe el catálogo de personas", false, "ejecuta Visor → Grupo 1 → Generar catálogo de prueba");
+            return;
+        }
+
+        Transform raiz = GeneradorPersonas.Generar(contenedor, puntos, catalogo.prefabs, 12345);
+        Chequear("Generar crea la raíz PersonasMaqueta bajo el contenedor",
+            raiz != null && raiz.name == GeneradorPersonas.NombreRaiz && raiz.parent == contenedor, "raíz nula o mal ubicada");
+        if (raiz == null) return;
+
+        Chequear("Una persona por punto", raiz.childCount == puntos.Count, $"{raiz.childCount} personas para {puntos.Count} puntos");
+        Chequear("Ninguna persona tiene collider", raiz.GetComponentsInChildren<Collider>(true).Length == 0, "hay colliders");
+
+        int conSombra = 0, flotan = 0;
+        foreach (Renderer r in raiz.GetComponentsInChildren<Renderer>(true))
+            if (r.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.Off) conSombra++;
+        for (int i = 0; i < raiz.childCount; i++)
+        {
+            Renderer r = raiz.GetChild(i).GetComponentInChildren<Renderer>();
+            if (r == null || Mathf.Abs(r.bounds.min.y - puntos[i].posicion.y) > 0.02f) flotan++;
+        }
+        Chequear("Ninguna proyecta sombras", conSombra == 0, $"{conSombra} con sombras");
+        Chequear("Nadie flota ni se hunde (base a ±2 cm del punto)", flotan == 0, $"{flotan} mal apoyadas");
+
+        Transform otra = GeneradorPersonas.Generar(contenedor, puntos, catalogo.prefabs, 12345);
+        bool igual = otra.childCount == raiz.childCount;
+        for (int i = 0; igual && i < raiz.childCount; i++)
+        {
+            Transform a = raiz.GetChild(i), b = otra.GetChild(i);
+            igual = a.name == b.name && Quaternion.Angle(a.localRotation, b.localRotation) < 0.01f;
+        }
+        Chequear("Misma semilla = mismas figuras y giros", igual, "difieren");
+        Object.DestroyImmediate(otra.gameObject);
+        Object.DestroyImmediate(raiz.gameObject);
+
+        // Como en la tecla P en Modo Maqueta: contenedor escalado, girado y movido.
+        var locales = new List<Vector3>();
+        foreach (PuntoPersona p in puntos) locales.Add(contenedor.InverseTransformPoint(p.posicion));
+        Vector3 posOriginal = contenedor.position;
+        contenedor.localScale = Vector3.one * 0.03f;
+        contenedor.rotation = Quaternion.Euler(0f, 40f, 0f);
+        contenedor.position = posOriginal + new Vector3(2f, 1f, 1f);
+
+        var mundo = new List<PuntoPersona>();
+        foreach (Vector3 l in locales) mundo.Add(new PuntoPersona { posicion = contenedor.TransformPoint(l) });
+        Transform enMaqueta = GeneradorPersonas.Generar(contenedor, mundo, catalogo.prefabs, 7);
+        int malUbicadas = 0;
+        for (int i = 0; i < enMaqueta.childCount; i++)
+        {
+            Transform t = enMaqueta.GetChild(i);
+            if ((t.position - mundo[i].posicion).sqrMagnitude > 1e-6f || Mathf.Abs(t.lossyScale.y - 0.03f) > 1e-4f) malUbicadas++;
+        }
+        Chequear("Con el contenedor a escala 0.03 quedan en su lugar y a escala", malUbicadas == 0, $"{malUbicadas} mal ubicadas");
+
+        Object.DestroyImmediate(enMaqueta.gameObject);
+        contenedor.localScale = Vector3.one;
+        contenedor.rotation = Quaternion.identity;
+        contenedor.position = posOriginal;
     }
 
     // =============================================================================================
